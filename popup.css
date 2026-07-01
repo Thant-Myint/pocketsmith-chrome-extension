@@ -109,6 +109,15 @@ li:last-child {
   padding-top: 0;
 }
 
+.currency-heading {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ccc;
+  padding: 4px 0 2px 8px;
+  border-bottom: none;
+}
+
 .subtotal-row {
   border-bottom: none;
   border-top: 1px solid #f0f0f0;

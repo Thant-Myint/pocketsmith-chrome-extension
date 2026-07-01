@@ -132,48 +132,75 @@ function renderAccounts(accounts, baseCurrency) {
   let grandTotal = 0;
 
   for (const type of orderedTypes) {
-    const group = groups.get(type).sort(
-      (a, b) => (b.current_balance ?? 0) - (a.current_balance ?? 0)
-    );
+    const group = groups.get(type);
 
     const heading = document.createElement("li");
     heading.className = "group-heading";
     heading.textContent = ACCOUNT_TYPE_LABELS[type] || type;
     els.accountsList.appendChild(heading);
 
-    let groupTotal = 0;
-
+    const currencyGroups = new Map();
     for (const account of group) {
-      const li = document.createElement("li");
-      const balance = account.current_balance ?? 0;
-      const balanceInBase = account.current_balance_in_base_currency ?? balance;
-      groupTotal += balanceInBase;
-      li.innerHTML = `
-        <span class="item-name">${escapeHtml(account.title)}</span>
-        <span class="item-amount ${balance < 0 ? "amount-negative" : "amount-positive"}">
-          ${formatMoney(balance, account.currency_code)}
-        </span>
-      `;
-      els.accountsList.appendChild(li);
+      const currency = (account.currency_code || baseCurrency || "").toUpperCase();
+      if (!currencyGroups.has(currency)) currencyGroups.set(currency, []);
+      currencyGroups.get(currency).push(account);
     }
 
-    grandTotal += groupTotal;
+    const currencyTotalInBase = (accountsForCurrency) =>
+      accountsForCurrency.reduce(
+        (sum, account) => sum + (account.current_balance_in_base_currency ?? account.current_balance ?? 0),
+        0
+      );
 
-    const subtotal = document.createElement("li");
-    subtotal.className = "subtotal-row";
-    subtotal.innerHTML = `
-      <span class="item-name">Subtotal</span>
-      <span class="item-amount ${groupTotal < 0 ? "amount-negative" : ""}">
-        ${formatMoney(groupTotal, baseCurrency)}
-      </span>
-    `;
-    els.accountsList.appendChild(subtotal);
+    const orderedCurrencies = [...currencyGroups.keys()].sort(
+      (a, b) => Math.abs(currencyTotalInBase(currencyGroups.get(b))) - Math.abs(currencyTotalInBase(currencyGroups.get(a)))
+    );
+
+    for (const currency of orderedCurrencies) {
+      const accountsForCurrency = currencyGroups.get(currency).sort(
+        (a, b) => (b.current_balance ?? 0) - (a.current_balance ?? 0)
+      );
+
+      if (orderedCurrencies.length > 1) {
+        const currencyHeading = document.createElement("li");
+        currencyHeading.className = "currency-heading";
+        currencyHeading.textContent = currency;
+        els.accountsList.appendChild(currencyHeading);
+      }
+
+      let currencyTotal = 0;
+
+      for (const account of accountsForCurrency) {
+        const li = document.createElement("li");
+        const balance = account.current_balance ?? 0;
+        currencyTotal += balance;
+        li.innerHTML = `
+          <span class="item-name">${escapeHtml(account.title)}</span>
+          <span class="item-amount ${balance < 0 ? "amount-negative" : "amount-positive"}">
+            ${formatMoney(balance, account.currency_code)}
+          </span>
+        `;
+        els.accountsList.appendChild(li);
+      }
+
+      grandTotal += currencyTotalInBase(accountsForCurrency);
+
+      const subtotal = document.createElement("li");
+      subtotal.className = "subtotal-row";
+      subtotal.innerHTML = `
+        <span class="item-name">Subtotal (${currency})</span>
+        <span class="item-amount ${currencyTotal < 0 ? "amount-negative" : ""}">
+          ${formatMoney(currencyTotal, currency)}
+        </span>
+      `;
+      els.accountsList.appendChild(subtotal);
+    }
   }
 
   const total = document.createElement("li");
   total.className = "grand-total-row";
   total.innerHTML = `
-    <span class="item-name">Total</span>
+    <span class="item-name">Total (${(baseCurrency || "").toUpperCase()})</span>
     <span class="item-amount ${grandTotal < 0 ? "amount-negative" : "amount-positive"}">
       ${formatMoney(grandTotal, baseCurrency)}
     </span>
