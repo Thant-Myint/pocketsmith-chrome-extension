@@ -10,6 +10,7 @@ const els = {
   budgetTitle: document.getElementById("budget-title"),
   budgetPie: document.getElementById("budget-pie"),
   budgetModeNote: document.getElementById("budget-mode-note"),
+  budgetTotal: document.getElementById("budget-total"),
   prevMonth: document.getElementById("prev-month"),
   nextMonth: document.getElementById("next-month"),
   updatedAt: document.getElementById("updated-at"),
@@ -191,9 +192,14 @@ function renderBudgetForecast(budget) {
 
   if (!budgeted.length) {
     els.budgetList.innerHTML = `<li class="item-name">No budgeted categories this month.</li>`;
+    els.budgetTotal.innerHTML = "";
     drawBudgetPie([]);
     return;
   }
+
+  const totalActual = budgeted.reduce((sum, item) => sum + Math.abs(item.expense.total_actual_amount), 0);
+  const totalForecast = budgeted.reduce((sum, item) => sum + Math.abs(item.expense.total_forecast_amount), 0);
+  renderBudgetTotal(totalActual, totalForecast, budgeted[0].expense.currency_code);
 
   budgeted.forEach((item, i) => {
     const expense = item.expense;
@@ -228,8 +234,31 @@ function renderBudgetForecast(budget) {
   );
 }
 
+function renderBudgetTotal(actual, forecast, currencyCode) {
+  if (!forecast) {
+    els.budgetTotal.innerHTML = "";
+    return;
+  }
+
+  const percent = Math.min(100, (actual / forecast) * 100);
+  const over = actual > forecast;
+
+  els.budgetTotal.innerHTML = `
+    <div class="budget-total-meta">
+      <span>Overall</span>
+      <span class="${over ? "amount-negative" : ""}">
+        ${formatMoney(actual, currencyCode)} / ${formatMoney(forecast, currencyCode)}
+      </span>
+    </div>
+    <div class="budget-bar-track">
+      <div class="budget-bar-fill ${over ? "over" : ""}" style="width:${percent}%"></div>
+    </div>
+  `;
+}
+
 function renderBudgetActual(categories) {
   els.budgetList.innerHTML = "";
+  els.budgetTotal.innerHTML = "";
 
   if (!categories.length) {
     els.budgetList.innerHTML = `<li class="item-name">No spending recorded this month.</li>`;

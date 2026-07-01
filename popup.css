@@ -176,6 +176,27 @@ li:last-child {
   margin-bottom: 2px;
 }
 
+.budget-total {
+  margin-bottom: 10px;
+}
+
+.budget-total:empty {
+  margin-bottom: 0;
+}
+
+.budget-total-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.budget-total .budget-bar-track {
+  height: 9px;
+}
+
 #budget-pie {
   display: block;
   margin: 4px auto 10px;
