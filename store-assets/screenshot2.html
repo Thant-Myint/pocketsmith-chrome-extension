@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../popup.css">
+<style>
+  html, body {
+    margin: 0;
+    width: 1280px;
+    height: 800px;
+    background: linear-gradient(135deg, #eef7f1 0%, #e7f1fb 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .frame {
+    box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+  }
+  body > .frame { width: 620px; }
+  #content.hidden { display: block !important; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <header><h1>PocketSmith</h1><button id="refresh-btn">&#8635;</button></header>
+  <div id="content">
+    <div class="columns">
+      <section id="accounts-section">
+        <h2>Accounts</h2>
+        <ul id="accounts-list">
+          <li class="group-heading">Bank</li>
+          <li><span class="item-name">Everyday Account</span><span class="item-amount amount-positive">$8,449.31</span></li>
+          <li><span class="item-name">Progress Saver</span><span class="item-amount amount-positive">$7,713.84</span></li>
+          <li class="subtotal-row"><span class="item-name">Subtotal</span><span class="item-amount">$16,163.15</span></li>
+          <li class="group-heading">Credit Cards</li>
+          <li><span class="item-name">Coles Mastercard</span><span class="item-amount amount-negative">-$39.92</span></li>
+          <li><span class="item-name">NAB Credit Card</span><span class="item-amount amount-negative">-$838.07</span></li>
+          <li class="subtotal-row"><span class="item-name">Subtotal</span><span class="item-amount amount-negative">-$877.99</span></li>
+          <li class="group-heading">Mortgages</li>
+          <li><span class="item-name">Home Loan</span><span class="item-amount amount-negative">-$359,253.57</span></li>
+          <li class="subtotal-row"><span class="item-name">Subtotal</span><span class="item-amount amount-negative">-$359,253.57</span></li>
+          <li class="grand-total-row"><span class="item-name">Total</span><span class="item-amount amount-negative">-$343,968.41</span></li>
+        </ul>
+      </section>
+      <section id="budget-section">
+        <div class="budget-header">
+          <button class="month-nav">&#8249;</button>
+          <h2>June 2026</h2>
+          <button class="month-nav">&#8250;</button>
+        </div>
+        <div class="budget-mode-note">Actual spending (PocketSmith only forecasts the current month)</div>
+        <canvas id="budget-pie" width="120" height="120"></canvas>
+        <ul id="budget-list">
+          <li class="budget-row"><div class="budget-meta"><span class="item-name"><span class="budget-dot" style="background:#22875a"></span>Groceries</span><span class="item-amount">$412.30</span></div></li>
+          <li class="budget-row"><div class="budget-meta"><span class="item-name"><span class="budget-dot" style="background:#2d9cdb"></span>Household Expenses</span><span class="item-amount">$1,890.44</span></div></li>
+          <li class="budget-row"><div class="budget-meta"><span class="item-name"><span class="budget-dot" style="background:#eb5757"></span>Mortgage</span><span class="item-amount">$4,188.98</span></div></li>
+        </ul>
+      </section>
+    </div>
+    <footer><a href="#">Settings</a><span>Updated 9:42 AM</span></footer>
+  </div>
+</div>
+<script>
+var c = document.getElementById('budget-pie'), ctx = c.getContext('2d');
+var slices = [{v:412.30,color:'#22875a'},{v:1890.44,color:'#2d9cdb'},{v:4188.98,color:'#eb5757'}];
+var total = slices.reduce((s,x)=>s+x.v,0), a=-Math.PI/2, cx=60, cy=60, r=58;
+slices.forEach(function(s){ var sa=(s.v/total)*Math.PI*2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,a,a+sa); ctx.closePath(); ctx.fillStyle=s.color; ctx.fill(); a+=sa; });
+</script>
+</body>
+</html>
