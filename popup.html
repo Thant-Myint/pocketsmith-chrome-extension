@@ -19,15 +19,23 @@
   </div>
 
   <div id="content" class="hidden">
-    <section id="accounts-section">
-      <h2>Accounts</h2>
-      <ul id="accounts-list"></ul>
-    </section>
+    <div class="columns">
+      <section id="accounts-section">
+        <h2>Accounts</h2>
+        <ul id="accounts-list"></ul>
+      </section>
 
-    <section id="budget-section">
-      <h2 id="budget-title">This month's budget</h2>
-      <ul id="budget-list"></ul>
-    </section>
+      <section id="budget-section">
+        <div class="budget-header">
+          <button id="prev-month" class="month-nav" title="Previous month">&#8249;</button>
+          <h2 id="budget-title">This month's budget</h2>
+          <button id="next-month" class="month-nav" title="Next month">&#8250;</button>
+        </div>
+        <div id="budget-mode-note" class="budget-mode-note"></div>
+        <canvas id="budget-pie" width="120" height="120"></canvas>
+        <ul id="budget-list"></ul>
+      </section>
+    </div>
 
     <footer>
       <a href="#" id="settings-link">Settings</a>

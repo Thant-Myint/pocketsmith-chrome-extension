@@ -1,6 +1,12 @@
 # PocketSmith Budget
 
-Chrome extension popup for quick lookups of your PocketSmith account balances and this month's budget status.
+Chrome extension popup for quick lookups of your PocketSmith account balances and budget status, side by side.
+
+## Features
+
+- **Accounts** — balances grouped by type, with a subtotal per group and a grand total (converted to your base currency).
+- **Budget** — a pie chart and per-category breakdown, with `‹ ›` buttons to browse other months.
+- For the current month, categories show actual spend against their PocketSmith forecast with progress bars. Other months show actual spend only, since PocketSmith's API only forecasts the current month.
 
 ## Setup
 
@@ -15,4 +21,4 @@ Chrome extension popup for quick lookups of your PocketSmith account balances an
 ## Notes
 
 - The API key is stored locally via `chrome.storage.local` and only ever sent to `api.pocketsmith.com`.
-- Budget data comes from PocketSmith's `budget_summary` endpoint for the current calendar month.
+- The current month's budget comes from PocketSmith's `budget` endpoint (rolled up by parent category). Other months are computed from that month's transactions grouped by top-level category, since PocketSmith has no endpoint for a specific month's per-category budget.
