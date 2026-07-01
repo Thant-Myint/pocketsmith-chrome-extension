@@ -95,13 +95,17 @@ li:last-child {
   align-items: center;
 }
 
+#accounts-list li {
+  padding: 3px 0;
+}
+
 .group-heading {
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: #aaa;
-  padding: 8px 0 2px;
+  padding: 5px 0 1px;
   border-bottom: none;
 }
 
@@ -131,8 +135,8 @@ li:last-child {
 
 .grand-total-row {
   border-top: 2px solid #ddd;
-  margin-top: 4px;
-  padding-top: 8px;
+  margin-top: 2px;
+  padding-top: 5px;
   font-weight: 700;
 }
 
@@ -204,11 +208,6 @@ li:last-child {
 
 .budget-total .budget-bar-track {
   height: 9px;
-}
-
-#budget-pie {
-  display: block;
-  margin: 4px auto 10px;
 }
 
 .budget-row {

@@ -8,7 +8,6 @@ const els = {
   accountsList: document.getElementById("accounts-list"),
   budgetList: document.getElementById("budget-list"),
   budgetTitle: document.getElementById("budget-title"),
-  budgetPie: document.getElementById("budget-pie"),
   budgetModeNote: document.getElementById("budget-mode-note"),
   budgetTotal: document.getElementById("budget-total"),
   prevMonth: document.getElementById("prev-month"),
@@ -27,7 +26,7 @@ const state = {
   categoryMap: null,
 };
 
-const PIE_COLORS = [
+const CATEGORY_COLORS = [
   "#22875a", "#2d9cdb", "#f2994a", "#eb5757", "#9b51e0",
   "#f2c94c", "#27ae60", "#56ccf2", "#bb6bd9", "#219653",
 ];
@@ -220,7 +219,6 @@ function renderBudgetForecast(budget) {
   if (!budgeted.length) {
     els.budgetList.innerHTML = `<li class="item-name">No budgeted categories this month.</li>`;
     els.budgetTotal.innerHTML = "";
-    drawBudgetPie([]);
     return;
   }
 
@@ -234,7 +232,7 @@ function renderBudgetForecast(budget) {
     const forecast = Math.abs(expense.total_forecast_amount);
     const percent = forecast ? Math.min(100, (actual / forecast) * 100) : 0;
     const over = actual > forecast;
-    const color = item.category.colour || PIE_COLORS[i % PIE_COLORS.length];
+    const color = item.category.colour || CATEGORY_COLORS[i % CATEGORY_COLORS.length];
 
     const li = document.createElement("li");
     li.className = "budget-row";
@@ -251,14 +249,6 @@ function renderBudgetForecast(budget) {
     `;
     els.budgetList.appendChild(li);
   });
-
-  drawBudgetPie(
-    budgeted.map((item, i) => ({
-      label: item.category.title,
-      value: Math.abs(item.expense.total_actual_amount) || Math.abs(item.expense.total_forecast_amount),
-      color: item.category.colour || PIE_COLORS[i % PIE_COLORS.length],
-    }))
-  );
 }
 
 function renderBudgetTotal(actual, forecast, currencyCode) {
@@ -289,12 +279,11 @@ function renderBudgetActual(categories) {
 
   if (!categories.length) {
     els.budgetList.innerHTML = `<li class="item-name">No spending recorded this month.</li>`;
-    drawBudgetPie([]);
     return;
   }
 
   categories.forEach((cat, i) => {
-    const color = cat.colour || PIE_COLORS[i % PIE_COLORS.length];
+    const color = cat.colour || CATEGORY_COLORS[i % CATEGORY_COLORS.length];
     const li = document.createElement("li");
     li.className = "budget-row";
     li.innerHTML = `
@@ -305,48 +294,6 @@ function renderBudgetActual(categories) {
     `;
     els.budgetList.appendChild(li);
   });
-
-  drawBudgetPie(
-    categories.map((cat, i) => ({
-      label: cat.title,
-      value: cat.amount,
-      color: cat.colour || PIE_COLORS[i % PIE_COLORS.length],
-    }))
-  );
-}
-
-function drawBudgetPie(slices) {
-  const canvas = els.budgetPie;
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width;
-  const h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-
-  const total = slices.reduce((sum, s) => sum + s.value, 0);
-  const cx = w / 2;
-  const cy = h / 2;
-  const radius = Math.min(w, h) / 2 - 2;
-
-  if (!total) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.fillStyle = "#f0f0f0";
-    ctx.fill();
-    return;
-  }
-
-  let angle = -Math.PI / 2;
-  for (const slice of slices) {
-    if (!slice.value) continue;
-    const sliceAngle = (slice.value / total) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, radius, angle, angle + sliceAngle);
-    ctx.closePath();
-    ctx.fillStyle = slice.color;
-    ctx.fill();
-    angle += sliceAngle;
-  }
 }
 
 function escapeHtml(str) {

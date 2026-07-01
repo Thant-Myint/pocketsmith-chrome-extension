@@ -5,7 +5,7 @@ Chrome extension popup for quick lookups of your PocketSmith account balances an
 ## Features
 
 - **Accounts** — balances grouped by type, with a subtotal per group and a grand total (converted to your base currency).
-- **Budget** — a pie chart and per-category breakdown, with `‹ ›` buttons to browse other months.
+- **Budget** — a per-category breakdown, with `‹ ›` buttons to browse other months.
 - For the current month, categories show actual spend against their PocketSmith forecast with progress bars. Other months show actual spend only, since PocketSmith's API only forecasts the current month.
 
 ## Setup
