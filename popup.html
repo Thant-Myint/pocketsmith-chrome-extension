@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PocketSmith Budget</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>PocketSmith</h1>
+    <button id="refresh-btn" title="Refresh">&#8635;</button>
+  </header>
+
+  <div id="loading" class="state">Loading…</div>
+
+  <div id="error" class="state hidden">
+    <p id="error-message"></p>
+    <button id="open-options">Open Settings</button>
+  </div>
+
+  <div id="content" class="hidden">
+    <section id="accounts-section">
+      <h2>Accounts</h2>
+      <ul id="accounts-list"></ul>
+    </section>
+
+    <section id="budget-section">
+      <h2 id="budget-title">This month's budget</h2>
+      <ul id="budget-list"></ul>
+    </section>
+
+    <footer>
+      <a href="#" id="settings-link">Settings</a>
+      <span id="updated-at"></span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

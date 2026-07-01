@@ -1,0 +1,159 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 340px;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1b1b1b;
+  font-size: 13px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #22875a;
+  color: #fff;
+}
+
+header h1 {
+  font-size: 14px;
+  margin: 0;
+}
+
+#refresh-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.state {
+  padding: 24px 14px;
+  text-align: center;
+  color: #666;
+}
+
+.hidden {
+  display: none !important;
+}
+
+section {
+  padding: 10px 14px;
+}
+
+h2 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #888;
+  margin: 6px 0;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+li:last-child {
+  border-bottom: none;
+}
+
+.item-name {
+  color: #333;
+}
+
+.group-heading {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #aaa;
+  padding: 8px 0 2px;
+  border-bottom: none;
+}
+
+.group-heading:first-child {
+  padding-top: 0;
+}
+
+.item-amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-negative {
+  color: #c0392b;
+}
+
+.amount-positive {
+  color: #22875a;
+}
+
+.budget-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.budget-row .budget-meta {
+  display: flex;
+  justify-content: space-between;
+}
+
+.budget-bar-track {
+  height: 6px;
+  border-radius: 3px;
+  background: #eee;
+  overflow: hidden;
+}
+
+.budget-bar-fill {
+  height: 100%;
+  background: #22875a;
+}
+
+.budget-bar-fill.over {
+  background: #c0392b;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 14px 12px;
+  font-size: 11px;
+  color: #999;
+}
+
+footer a {
+  color: #22875a;
+  text-decoration: none;
+}
+
+#error {
+  padding: 24px 14px;
+}
+
+#error button {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid #22875a;
+  color: #22875a;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
