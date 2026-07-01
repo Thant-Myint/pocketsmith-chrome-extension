@@ -4,9 +4,9 @@ Paste these directly into the Developer Dashboard when submitting.
 
 ## Short description (max 132 characters)
 
-Quick lookup of your PocketSmith account balances and budget, side by side, with a spending pie chart.
+Quick lookup of your PocketSmith account balances and budget, side by side.
 
-(102 characters)
+(75 characters)
 
 ## Detailed description
 
@@ -16,7 +16,6 @@ PocketSmith Budget is a lightweight popup that shows:
 
 - **Account balances**, grouped by type (bank, credit cards, loans, etc.), with subtotals per group and a grand total converted to your base currency.
 - **This month's budget**, compared against your PocketSmith forecast, with progress bars showing what's on track and what's over.
-- **A spending pie chart** for any category breakdown.
 - **Month navigation** — browse previous or future months. For months other than the current one, it shows actual spending per category (PocketSmith's API only forecasts the current month).
 
 Setup takes under a minute: paste your PocketSmith developer API key (from PocketSmith → Settings → Security → Developer Keys) into the extension's settings page, and you're done.

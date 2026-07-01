@@ -57,7 +57,6 @@
           <div class="budget-total-meta"><span>Overall</span><span>$2,100.00 / $3,150.00</span></div>
           <div class="budget-bar-track"><div class="budget-bar-fill" style="width:66.7%"></div></div>
         </div>
-        <canvas id="budget-pie" width="120" height="120"></canvas>
         <ul id="budget-list">
           <li class="budget-row"><div class="budget-meta"><span class="item-name"><span class="budget-dot" style="background:#22875a"></span>Groceries</span><span class="item-amount">$320 / $750</span></div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:43%"></div></div></li>
           <li class="budget-row"><div class="budget-meta"><span class="item-name"><span class="budget-dot" style="background:#2d9cdb"></span>Household Expenses</span><span class="item-amount">$1,240 / $2,000</span></div><div class="budget-bar-track"><div class="budget-bar-fill" style="width:62%"></div></div></li>
@@ -68,11 +67,5 @@
     <footer><a href="#">Settings</a><span>Updated 9:42 AM</span></footer>
   </div>
 </div>
-<script>
-var c = document.getElementById('budget-pie'), ctx = c.getContext('2d');
-var slices = [{v:320,color:'#22875a'},{v:1240,color:'#2d9cdb'},{v:540,color:'#eb5757'}];
-var total = slices.reduce((s,x)=>s+x.v,0), a=-Math.PI/2, cx=60, cy=60, r=58;
-slices.forEach(function(s){ var sa=(s.v/total)*Math.PI*2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,a,a+sa); ctx.closePath(); ctx.fillStyle=s.color; ctx.fill(); a+=sa; });
-</script>
 </body>
 </html>

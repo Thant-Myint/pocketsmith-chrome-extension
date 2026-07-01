@@ -53,7 +53,6 @@
           <button class="month-nav">&#8250;</button>
         </div>
         <div class="budget-mode-note">Actual spending (PocketSmith only forecasts the current month)</div>
-        <canvas id="budget-pie" width="120" height="120"></canvas>
         <ul id="budget-list">
           <li class="budget-row"><div class="budget-meta"><span class="item-name"><span class="budget-dot" style="background:#22875a"></span>Groceries</span><span class="item-amount">$412.30</span></div></li>
           <li class="budget-row"><div class="budget-meta"><span class="item-name"><span class="budget-dot" style="background:#2d9cdb"></span>Household Expenses</span><span class="item-amount">$1,890.44</span></div></li>
@@ -64,11 +63,5 @@
     <footer><a href="#">Settings</a><span>Updated 9:42 AM</span></footer>
   </div>
 </div>
-<script>
-var c = document.getElementById('budget-pie'), ctx = c.getContext('2d');
-var slices = [{v:412.30,color:'#22875a'},{v:1890.44,color:'#2d9cdb'},{v:4188.98,color:'#eb5757'}];
-var total = slices.reduce((s,x)=>s+x.v,0), a=-Math.PI/2, cx=60, cy=60, r=58;
-slices.forEach(function(s){ var sa=(s.v/total)*Math.PI*2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,a,a+sa); ctx.closePath(); ctx.fillStyle=s.color; ctx.fill(); a+=sa; });
-</script>
 </body>
 </html>
