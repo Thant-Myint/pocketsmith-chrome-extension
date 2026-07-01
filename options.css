@@ -41,17 +41,17 @@ button {
   font-size: 13px;
   font-weight: 600;
   color: #fff;
-  background: #22875a;
+  background: #6b2c81;
   border: none;
   border-radius: 6px;
   cursor: pointer;
 }
 
 button:hover {
-  background: #1c6f49;
+  background: #582269;
 }
 
 #status {
   font-size: 12px;
-  color: #22875a;
+  color: #6b2c81;
 }

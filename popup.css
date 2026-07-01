@@ -29,7 +29,7 @@ header {
   align-items: center;
   justify-content: space-between;
   padding: 12px 14px;
-  background: #22875a;
+  background: #6b2c81;
   color: #fff;
 }
 
@@ -165,7 +165,7 @@ li:last-child {
 }
 
 .month-nav:hover {
-  color: #22875a;
+  color: #6b2c81;
 }
 
 .budget-mode-note {
@@ -227,7 +227,7 @@ footer {
 }
 
 footer a {
-  color: #22875a;
+  color: #6b2c81;
   text-decoration: none;
 }
 
@@ -238,8 +238,8 @@ footer a {
 #error button {
   margin-top: 8px;
   padding: 6px 12px;
-  border: 1px solid #22875a;
-  color: #22875a;
+  border: 1px solid #6b2c81;
+  color: #6b2c81;
   background: none;
   border-radius: 6px;
   cursor: pointer;
