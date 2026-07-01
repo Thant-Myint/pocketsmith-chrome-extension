@@ -53,9 +53,18 @@ Required to call the PocketSmith API directly from the browser to fetch the user
 
 ## Data usage disclosure (Privacy practices tab)
 
-- Does this extension collect or use any of the following: Personal communications, Location, Web history, User activity, Website content? **No.**
-- Financial and payment information: PocketSmith account balance/budget/transaction data is fetched from the PocketSmith API using the user's own key, displayed in the popup, and never transmitted anywhere else or stored outside the user's device. If the dashboard requires disclosure here, describe it as: "Reads the user's own PocketSmith financial data via their API key, for display only; never transmitted to any server other than api.pocketsmith.com; not sold or shared."
-- Certify compliance with the Developer Program Policies: Yes.
+**"What user data do you plan to collect from users now or in the future?" — checkboxes:**
+
+- ☑ **Financial and payment information** — the extension fetches and displays the user's PocketSmith account balances, budget, and transactions.
+- ☑ **Authentication information** — the user's PocketSmith developer API key (a credential) is stored in `chrome.storage.local`.
+- ☐ Personally identifiable information — the `/me` API response includes name/email, but the extension never stores, displays, or transmits them; it only reads the user ID and base currency code.
+- ☐ Health information, Personal communications, Location, Web history, User activity, Website content — none apply. No tracking, no content scripts, no analytics.
+
+**"I certify that the following disclosures are true" — check all three:**
+
+- ☑ I do not sell or transfer user data to third parties, apart from approved use cases — true; data only ever flows browser → api.pocketsmith.com via the user's own key, no developer-run server is involved.
+- ☑ I do not use or transfer user data for purposes that are unrelated to my item's single purpose — true.
+- ☑ I do not use or transfer user data to determine creditworthiness or for lending purposes — true.
 
 ## Support / contact email
 
