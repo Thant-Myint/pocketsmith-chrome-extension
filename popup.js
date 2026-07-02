@@ -1,4 +1,5 @@
 import { computeBudgetTotals } from "./budget-utils.js";
+import { splitAccountsIntoPanels, groupAccountsByType } from "./account-utils.js";
 
 const API_BASE = "https://api.pocketsmith.com/v2";
 
@@ -131,53 +132,18 @@ function formatDiff(diff, currencyCode) {
   return `${diff >= 0 ? "+" : "-"}${formatMoney(Math.abs(diff), currencyCode)}`;
 }
 
-const ACCOUNT_TYPE_LABELS = {
-  bank: "Banks",
-  mortgage: "Mortgages",
-  home_loans: "Home Loans",
-  credits: "Credit Cards",
-  loans: "Loans",
-  cash: "Cash",
-  stocks: "Stocks",
-  vehicle: "Vehicles",
-  property: "Property",
-  insurance: "Insurance",
-  other_asset: "Other Assets",
-  other_liability: "Other Liabilities",
-};
+function renderAccounts(accounts, baseCurrency, hiddenAccountIds) {
+  const visibleAccounts = accounts.filter((account) => !hiddenAccountIds.has(String(account.id)));
 
-const ACCOUNT_TYPE_ORDER = Object.keys(ACCOUNT_TYPE_LABELS);
-
-// Types shown in the "Cards & Loans" panel; every other type (including any
-// not explicitly listed in ACCOUNT_TYPE_LABELS) falls into the "Accounts" panel,
-// so no account type can be silently dropped from the dashboard.
-const PANEL_DEBT_TYPES = ["credits", "loans"];
-
-function isHomeLoanAccount(account) {
-  return account.type === "loans" && (account.title || "").trim().toLowerCase() === "home loans";
-}
-
-function renderAccounts(accounts, baseCurrency) {
-  const nonZeroAccounts = accounts.filter((account) => {
+  const nonZeroAccounts = visibleAccounts.filter((account) => {
     const balance = account.current_balance ?? 0;
     return Math.abs(balance) > 1e-9;
   });
 
-  // Reclassify the dedicated "Home Loans" account so it groups on its own.
-  const normalized = nonZeroAccounts.map((account) =>
-    isHomeLoanAccount(account) ? { ...account, type: "home_loans" } : account
-  );
+  const { accountsPanel, debtsPanel } = splitAccountsIntoPanels(nonZeroAccounts);
 
-  renderAccountPanel(
-    els.accountsList,
-    normalized.filter((account) => !PANEL_DEBT_TYPES.includes(account.type)),
-    baseCurrency
-  );
-  renderAccountPanel(
-    els.debtsList,
-    normalized.filter((account) => PANEL_DEBT_TYPES.includes(account.type)),
-    baseCurrency
-  );
+  renderAccountPanel(els.accountsList, accountsPanel, baseCurrency);
+  renderAccountPanel(els.debtsList, debtsPanel, baseCurrency);
 }
 
 function renderAccountPanel(listEl, accounts, baseCurrency) {
@@ -187,30 +153,12 @@ function renderAccountPanel(listEl, accounts, baseCurrency) {
     return;
   }
 
-  const groups = new Map();
-  for (const account of accounts) {
-    const type = account.type || "other_asset";
-    if (!groups.has(type)) groups.set(type, []);
-    groups.get(type).push(account);
-  }
-
-  const orderedTypes = [...groups.keys()].sort((a, b) => {
-    const ia = ACCOUNT_TYPE_ORDER.indexOf(a);
-    const ib = ACCOUNT_TYPE_ORDER.indexOf(b);
-    if (ia === -1 && ib === -1) return a.localeCompare(b);
-    if (ia === -1) return 1;
-    if (ib === -1) return -1;
-    return ia - ib;
-  });
-
   const grandTotalsByCurrency = new Map();
 
-  for (const type of orderedTypes) {
-    const group = groups.get(type);
-
+  for (const { label, accounts: group } of groupAccountsByType(accounts)) {
     const heading = document.createElement("li");
     heading.className = "group-heading";
-    heading.textContent = ACCOUNT_TYPE_LABELS[type] || type;
+    heading.textContent = label;
     listEl.appendChild(heading);
 
     const currencyGroups = new Map();
@@ -595,12 +543,14 @@ async function loadBudget() {
 async function load() {
   showState("loading");
 
-  const { apiKey, cashTransactionAccountId } = await chrome.storage.local.get([
+  const { apiKey, cashTransactionAccountId, hiddenDashboardAccountIds } = await chrome.storage.local.get([
     "apiKey",
     "cashTransactionAccountId",
+    "hiddenDashboardAccountIds",
   ]);
   state.apiKey = apiKey || null;
   state.cashAccountId = cashTransactionAccountId || null;
+  const hiddenAccountIds = new Set(hiddenDashboardAccountIds || []);
   updateAddCashButtonState();
 
   if (!apiKey) {
@@ -622,7 +572,7 @@ async function load() {
     ]);
 
     state.scenarioIds = scenarioIdsFromAccounts(accounts);
-    renderAccounts(accounts, state.baseCurrency);
+    renderAccounts(accounts, state.baseCurrency, hiddenAccountIds);
 
     els.updatedAt.textContent = `Updated ${new Date().toLocaleTimeString(undefined, {
       hour: "2-digit",
