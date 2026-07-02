@@ -210,11 +210,17 @@ function renderAccounts(accounts, baseCurrency) {
 function renderBudgetForecast(budget) {
   els.budgetList.innerHTML = "";
 
-  const budgeted = budget.filter((item) => {
-    if (item.is_transfer) return false;
-    const expense = item.expense;
-    return expense && expense.total_forecast_amount !== 0;
-  });
+  // Each item may have an `expense` or `income` budget analysis (or both).
+  // Normalise to a flat list of renderable entries.
+  const budgeted = [];
+  for (const item of budget) {
+    if (item.is_transfer) continue;
+    if (item.expense && item.expense.total_forecast_amount !== 0) {
+      budgeted.push({ item, analysis: item.expense, isIncome: false });
+    } else if (item.income && item.income.total_forecast_amount !== 0) {
+      budgeted.push({ item, analysis: item.income, isIncome: true });
+    }
+  }
 
   if (!budgeted.length) {
     els.budgetList.innerHTML = `<li class="item-name">No budgeted categories this month.</li>`;
@@ -222,25 +228,28 @@ function renderBudgetForecast(budget) {
     return;
   }
 
-  const totalActual = budgeted.reduce((sum, item) => sum + Math.abs(item.expense.total_actual_amount), 0);
-  const totalForecast = budgeted.reduce((sum, item) => sum + Math.abs(item.expense.total_forecast_amount), 0);
-  renderBudgetTotal(totalActual, totalForecast, budgeted[0].expense.currency_code);
+  // Net totals: expenses add, income subtracts from the net spend figure.
+  const totalActual = budgeted.reduce((sum, { analysis, isIncome }) =>
+    sum + (isIncome ? -Math.abs(analysis.total_actual_amount) : Math.abs(analysis.total_actual_amount)), 0);
+  const totalForecast = budgeted.reduce((sum, { analysis, isIncome }) =>
+    sum + (isIncome ? -Math.abs(analysis.total_forecast_amount) : Math.abs(analysis.total_forecast_amount)), 0);
+  renderBudgetTotal(totalActual, totalForecast, budgeted[0].analysis.currency_code);
 
-  budgeted.forEach((item, i) => {
-    const expense = item.expense;
-    const actual = Math.abs(expense.total_actual_amount);
-    const forecast = Math.abs(expense.total_forecast_amount);
+  budgeted.forEach(({ item, analysis, isIncome }, i) => {
+    const actual = Math.abs(analysis.total_actual_amount);
+    const forecast = Math.abs(analysis.total_forecast_amount);
     const percent = forecast ? Math.min(100, (actual / forecast) * 100) : 0;
-    const over = actual > forecast;
+    // For expenses: over budget is bad. For income: under received is bad.
+    const over = isIncome ? actual < forecast : actual > forecast;
     const color = item.category.colour || CATEGORY_COLORS[i % CATEGORY_COLORS.length];
 
     const li = document.createElement("li");
     li.className = "budget-row";
     li.innerHTML = `
       <div class="budget-meta">
-        <span class="item-name"><span class="budget-dot" style="background:${color}"></span>${escapeHtml(item.category.title)}</span>
+        <span class="item-name"><span class="budget-dot" style="background:${color}"></span>${escapeHtml(item.category.title)}${isIncome ? ' <span class="budget-income-tag">income</span>' : ""}</span>
         <span class="item-amount ${over ? "amount-negative" : ""}">
-          ${formatMoney(actual, expense.currency_code)} / ${formatMoney(forecast, expense.currency_code)}
+          ${formatMoney(actual, analysis.currency_code)} / ${formatMoney(forecast, analysis.currency_code)}
         </span>
       </div>
       <div class="budget-bar-track">
@@ -252,13 +261,14 @@ function renderBudgetForecast(budget) {
 }
 
 function renderBudgetTotal(actual, forecast, currencyCode) {
-  if (!forecast) {
+  if (forecast === 0) {
     els.budgetTotal.innerHTML = "";
     return;
   }
 
-  const percent = Math.min(100, (actual / forecast) * 100);
-  const over = actual > forecast;
+  // With signed values, the bar only makes sense when forecast is positive (net spend).
+  const percent = forecast > 0 ? Math.min(100, (actual / forecast) * 100) : 0;
+  const over = forecast > 0 ? actual > forecast : actual < forecast;
 
   els.budgetTotal.innerHTML = `
     <div class="budget-total-meta">
