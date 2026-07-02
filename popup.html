@@ -8,7 +8,10 @@
 <body>
   <header>
     <h1>PocketSmith</h1>
-    <button id="refresh-btn" title="Refresh">&#8635;</button>
+    <div class="header-actions">
+      <button id="add-cash-btn" title="Add cash transaction">+ Cash</button>
+      <button id="refresh-btn" title="Refresh">&#8635;</button>
+    </div>
   </header>
 
   <div id="loading" class="state">Loading…</div>
@@ -46,6 +49,38 @@
       <a href="#" id="settings-link">Settings</a>
       <span id="updated-at"></span>
     </footer>
+  </div>
+
+  <div id="add-cash-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>Add Cash Transaction</h2>
+      <form id="add-cash-form">
+        <label for="cash-payee">Payee</label>
+        <input type="text" id="cash-payee" required placeholder="e.g. Coffee">
+
+        <label for="cash-amount">Amount</label>
+        <div class="amount-row">
+          <select id="cash-type">
+            <option value="expense" selected>Expense</option>
+            <option value="income">Income</option>
+          </select>
+          <input type="number" id="cash-amount" step="0.01" min="0" required placeholder="0.00">
+        </div>
+
+        <label for="cash-category">Category</label>
+        <select id="cash-category" required></select>
+
+        <label for="cash-date">Date</label>
+        <input type="date" id="cash-date" required>
+
+        <div id="cash-error" class="cash-error hidden"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="cash-cancel-btn" class="secondary-btn">Cancel</button>
+          <button type="submit" id="cash-save-btn">Save</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script type="module" src="popup.js"></script>

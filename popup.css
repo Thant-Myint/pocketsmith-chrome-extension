@@ -47,6 +47,12 @@ header h1 {
   margin: 0;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 #refresh-btn {
   background: none;
   border: none;
@@ -54,6 +60,129 @@ header h1 {
   font-size: 15px;
   cursor: pointer;
   line-height: 1;
+}
+
+#add-cash-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#add-cash-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px 18px;
+  width: 280px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.modal h2 {
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: #1b1b1b;
+  margin: 0 0 10px;
+}
+
+#add-cash-form {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#add-cash-form label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #666;
+  margin-top: 6px;
+}
+
+#add-cash-form input,
+#add-cash-form select {
+  padding: 6px 8px;
+  font-size: 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 100%;
+}
+
+.amount-row {
+  display: flex;
+  gap: 6px;
+}
+
+.amount-row select {
+  flex: 0 0 90px;
+}
+
+.amount-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cash-error {
+  color: #c0392b;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.modal-actions button {
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#cash-save-btn {
+  background: #6b2c81;
+  color: #fff;
+  border: none;
+}
+
+#cash-save-btn:hover {
+  background: #582269;
+}
+
+#cash-save-btn:disabled {
+  background: #b9a4c2;
+  cursor: default;
+}
+
+.secondary-btn {
+  background: none;
+  border: 1px solid #ccc;
+  color: #555;
+}
+
+.secondary-btn:hover {
+  border-color: #999;
 }
 
 .state {

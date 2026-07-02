@@ -19,6 +19,17 @@
     <button type="submit">Save</button>
     <span id="status"></span>
   </form>
+
+  <hr>
+  <h1>Manual Cash Transactions</h1>
+  <p>Choose which PocketSmith account new cash transactions (added via the "+ Cash" button in the popup) should be recorded against.</p>
+  <form id="cash-account-form">
+    <label for="cash-account-select">Cash account</label>
+    <select id="cash-account-select" disabled>
+      <option value="">Add your API key above first…</option>
+    </select>
+    <span id="cash-account-status"></span>
+  </form>
 </body>
 <script src="options.js"></script>
 </html>

@@ -19,6 +19,17 @@ const els = {
   refreshBtn: document.getElementById("refresh-btn"),
   openOptions: document.getElementById("open-options"),
   settingsLink: document.getElementById("settings-link"),
+  addCashBtn: document.getElementById("add-cash-btn"),
+  addCashOverlay: document.getElementById("add-cash-overlay"),
+  addCashForm: document.getElementById("add-cash-form"),
+  cashPayee: document.getElementById("cash-payee"),
+  cashType: document.getElementById("cash-type"),
+  cashAmount: document.getElementById("cash-amount"),
+  cashCategory: document.getElementById("cash-category"),
+  cashDate: document.getElementById("cash-date"),
+  cashError: document.getElementById("cash-error"),
+  cashSaveBtn: document.getElementById("cash-save-btn"),
+  cashCancelBtn: document.getElementById("cash-cancel-btn"),
 };
 
 const state = {
@@ -28,6 +39,8 @@ const state = {
   selectedMonth: startOfMonth(new Date()),
   budgetStructure: null,
   scenarioIds: null,
+  cashAccountId: null,
+  categories: null,
 };
 
 const CATEGORY_COLORS = [
@@ -71,6 +84,25 @@ async function apiFetch(path, apiKey) {
       "X-Developer-Key": apiKey,
       Accept: "application/json",
     },
+  });
+  if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error("Invalid API key. Please check your settings.");
+    }
+    throw new Error(`PocketSmith API error (${res.status}).`);
+  }
+  return res.json();
+}
+
+async function apiPost(path, apiKey, body) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: {
+      "X-Developer-Key": apiKey,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -377,6 +409,103 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+// Flattens the category tree into a depth-ordered list for a <select>,
+// skipping transfer categories (not meaningful for a manual cash entry).
+function flattenCategories(categories, depth = 0) {
+  const flat = [];
+  for (const category of categories) {
+    if (!category.is_transfer) flat.push({ id: category.id, title: category.title, depth });
+    flat.push(...flattenCategories(category.children || [], depth + 1));
+  }
+  return flat;
+}
+
+async function getCategories() {
+  if (state.categories) return state.categories;
+  const categories = await apiFetch(`/users/${state.userId}/categories`, state.apiKey);
+  state.categories = flattenCategories(categories);
+  return state.categories;
+}
+
+async function openAddCashModal() {
+  if (!state.apiKey) {
+    chrome.runtime.openOptionsPage();
+    return;
+  }
+
+  els.cashError.classList.add("hidden");
+  els.cashError.textContent = "";
+  els.addCashForm.reset();
+  els.cashDate.value = formatDateParam(new Date());
+
+  els.cashCategory.innerHTML = `<option value="">Loading…</option>`;
+  els.addCashOverlay.classList.remove("hidden");
+
+  try {
+    const categories = await getCategories();
+    const { lastCategoryId } = await chrome.storage.local.get("lastCategoryId");
+    els.cashCategory.innerHTML = categories
+      .map((c) => `<option value="${c.id}">${"  ".repeat(c.depth)}${escapeHtml(c.title)}</option>`)
+      .join("");
+    if (lastCategoryId && categories.some((c) => String(c.id) === String(lastCategoryId))) {
+      els.cashCategory.value = lastCategoryId;
+    }
+  } catch (err) {
+    els.cashError.textContent = err.message || "Failed to load categories.";
+    els.cashError.classList.remove("hidden");
+  }
+}
+
+function closeAddCashModal() {
+  els.addCashOverlay.classList.add("hidden");
+}
+
+async function handleAddCashSubmit(e) {
+  e.preventDefault();
+  els.cashError.classList.add("hidden");
+  els.cashError.textContent = "";
+
+  if (!state.cashAccountId) {
+    els.cashError.textContent = "Set a cash account in Settings first.";
+    els.cashError.classList.remove("hidden");
+    return;
+  }
+
+  const payee = els.cashPayee.value.trim();
+  const amount = parseFloat(els.cashAmount.value);
+  const categoryId = els.cashCategory.value;
+  const date = els.cashDate.value;
+
+  if (!payee || !Number.isFinite(amount) || amount <= 0 || !categoryId || !date) {
+    els.cashError.textContent = "Please fill in all fields with a valid amount.";
+    els.cashError.classList.remove("hidden");
+    return;
+  }
+
+  const signedAmount = els.cashType.value === "expense" ? -Math.abs(amount) : Math.abs(amount);
+
+  els.cashSaveBtn.disabled = true;
+  els.cashSaveBtn.textContent = "Saving…";
+
+  try {
+    await apiPost(`/transaction_accounts/${state.cashAccountId}/transactions`, state.apiKey, {
+      payee,
+      amount: signedAmount,
+      date,
+      category_id: Number(categoryId),
+    });
+    await chrome.storage.local.set({ lastCategoryId: categoryId });
+    closeAddCashModal();
+    await load();
+  } catch (err) {
+    els.cashError.textContent = err.message || "Something went wrong.";
+    els.cashError.classList.remove("hidden");
+  } finally {
+    els.cashSaveBtn.disabled = false;
+    els.cashSaveBtn.textContent = "Save";
+  }
+}
+
 // The budget structure (which categories are budgeted, income vs expense) is
 // month-independent, so fetch it once. `/budget` always returns figures for the
 // current forecast period; past months need trend_analysis for their actuals.
@@ -453,14 +582,19 @@ async function loadBudget() {
 async function load() {
   showState("loading");
 
-  const { apiKey } = await chrome.storage.local.get("apiKey");
+  const { apiKey, cashTransactionAccountId } = await chrome.storage.local.get([
+    "apiKey",
+    "cashTransactionAccountId",
+  ]);
   if (!apiKey) {
     showError("Add your PocketSmith developer API key to get started.");
     return;
   }
   state.apiKey = apiKey;
+  state.cashAccountId = cashTransactionAccountId || null;
   state.budgetStructure = null;
   state.scenarioIds = null;
+  state.categories = null;
 
   try {
     const me = await apiFetch("/me", apiKey);
@@ -505,6 +639,12 @@ els.openOptions.addEventListener("click", () => chrome.runtime.openOptionsPage()
 els.settingsLink.addEventListener("click", (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
+});
+els.addCashBtn.addEventListener("click", openAddCashModal);
+els.cashCancelBtn.addEventListener("click", closeAddCashModal);
+els.addCashForm.addEventListener("submit", handleAddCashSubmit);
+els.addCashOverlay.addEventListener("click", (e) => {
+  if (e.target === els.addCashOverlay) closeAddCashModal();
 });
 
 load();
