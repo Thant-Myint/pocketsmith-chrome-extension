@@ -280,6 +280,25 @@ li:last-child {
   font-variant-numeric: tabular-nums;
 }
 
+.budget-subtotal-row {
+  border-top: 1px solid #ddd;
+  border-bottom: none;
+  margin-top: 2px;
+  padding-top: 8px;
+}
+
+.budget-subtotal-row .item-name {
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #888;
+}
+
+.budget-subtotal-row .budget-amount-line {
+  font-weight: 700;
+}
+
 .budget-bar-track {
   height: 6px;
   border-radius: 3px;

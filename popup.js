@@ -312,6 +312,28 @@ function renderBudgetForecast(budget) {
       `;
       els.budgetList.appendChild(li);
     });
+
+    if (entries.length > 1) {
+      const isIncome = entries[0].isIncome;
+      const totalActual = entries.reduce((sum, { analysis }) => sum + Math.abs(analysis.total_actual_amount), 0);
+      const totalForecast = entries.reduce((sum, { analysis }) => sum + Math.abs(analysis.total_forecast_amount), 0);
+      const over = isIncome ? totalActual < totalForecast : totalActual > totalForecast;
+      const diff = isIncome ? totalActual - totalForecast : totalForecast - totalActual;
+      const currencyCode = entries[0].analysis.currency_code;
+
+      const subtotal = document.createElement("li");
+      subtotal.className = "budget-row budget-subtotal-row";
+      subtotal.innerHTML = `
+        <div class="budget-meta">
+          <span class="item-name">${label} Total</span>
+          <span class="item-amount budget-amount-line ${over ? "amount-negative" : ""}">
+            <span>${formatMoney(totalActual, currencyCode)} / ${formatMoney(totalForecast, currencyCode)}</span>
+            <span class="budget-diff ${diff >= 0 ? "amount-positive" : "amount-negative"}">${formatDiff(diff, currencyCode)}</span>
+          </span>
+        </div>
+      `;
+      els.budgetList.appendChild(subtotal);
+    }
   };
 
   renderSection(incomes, "Incomes", 0);
