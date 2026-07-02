@@ -1,3 +1,5 @@
+import { computeBudgetTotals } from "./budget-utils.js";
+
 const API_BASE = "https://api.pocketsmith.com/v2";
 
 const els = {
@@ -272,11 +274,7 @@ function renderBudgetForecast(budget) {
     return;
   }
 
-  // Net totals: expenses add, income subtracts from the net spend figure.
-  const totalActual = budgeted.reduce((sum, { analysis, isIncome }) =>
-    sum + (isIncome ? -Math.abs(analysis.total_actual_amount) : Math.abs(analysis.total_actual_amount)), 0);
-  const totalForecast = budgeted.reduce((sum, { analysis, isIncome }) =>
-    sum + (isIncome ? -Math.abs(analysis.total_forecast_amount) : Math.abs(analysis.total_forecast_amount)), 0);
+  const { totalActual, totalForecast } = computeBudgetTotals(budget);
   renderBudgetTotal(totalActual, totalForecast, budgeted[0].analysis.currency_code);
 
   const renderSection = (entries, label, colorOffset) => {
@@ -483,6 +481,7 @@ async function load() {
     })}`;
 
     showState("content");
+    chrome.runtime.sendMessage({ type: "refresh-badge" });
   } catch (err) {
     showError(err.message || "Something went wrong.");
   }
