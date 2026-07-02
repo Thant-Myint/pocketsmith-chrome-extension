@@ -1,4 +1,4 @@
-import { computeBudgetTotals } from "./budget-utils.js";
+import { computeBudgetTotals, partitionBudgetItems, filterBudgetByHiddenCategories } from "./budget-utils.js";
 import { splitAccountsIntoPanels, groupAccountsByType } from "./account-utils.js";
 
 const API_BASE = "https://api.pocketsmith.com/v2";
@@ -42,6 +42,7 @@ const state = {
   scenarioIds: null,
   cashAccountId: null,
   categories: null,
+  hiddenBudgetCategoryIds: new Set(),
 };
 
 const CATEGORY_COLORS = [
@@ -233,19 +234,7 @@ function renderAccountPanel(listEl, accounts, baseCurrency) {
 function renderBudgetForecast(budget) {
   els.budgetList.innerHTML = "";
 
-  // Each item may have an `expense` or `income` budget analysis (or both).
-  // Normalise to separate income and expense lists.
-  const incomes = [];
-  const expenses = [];
-  for (const item of budget) {
-    if (item.is_transfer) continue;
-    if (item.expense && item.expense.total_forecast_amount !== 0) {
-      expenses.push({ item, analysis: item.expense, isIncome: false });
-    } else if (item.income && item.income.total_forecast_amount !== 0) {
-      incomes.push({ item, analysis: item.income, isIncome: true });
-    }
-  }
-
+  const { incomes, expenses } = partitionBudgetItems(budget);
   const budgeted = [...incomes, ...expenses];
 
   if (!budgeted.length) {
@@ -537,19 +526,26 @@ async function loadBudget() {
   els.budgetModeNote.textContent = isCurrent ? "" : "Actual vs budget";
 
   const budget = isCurrent ? await getBudgetStructure() : await fetchPastBudget(state.selectedMonth);
-  renderBudgetForecast(budget);
+  renderBudgetForecast(filterBudgetByHiddenCategories(budget, state.hiddenBudgetCategoryIds));
 }
 
 async function load() {
   showState("loading");
 
-  const { apiKey, cashTransactionAccountId, hiddenDashboardAccountIds } = await chrome.storage.local.get([
+  const {
+    apiKey,
+    cashTransactionAccountId,
+    hiddenDashboardAccountIds,
+    hiddenBudgetCategoryIds,
+  } = await chrome.storage.local.get([
     "apiKey",
     "cashTransactionAccountId",
     "hiddenDashboardAccountIds",
+    "hiddenBudgetCategoryIds",
   ]);
   state.apiKey = apiKey || null;
   state.cashAccountId = cashTransactionAccountId || null;
+  state.hiddenBudgetCategoryIds = new Set(hiddenBudgetCategoryIds || []);
   const hiddenAccountIds = new Set(hiddenDashboardAccountIds || []);
   updateAddCashButtonState();
 
