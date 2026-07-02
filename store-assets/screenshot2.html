@@ -20,7 +20,7 @@
     overflow: hidden;
     background: #fff;
   }
-  body > .frame { width: 620px; }
+  body > .frame { width: 758px; }
   #content.hidden { display: block !important; }
 </style>
 </head>
@@ -33,21 +33,29 @@
         <h2>Accounts</h2>
         <ul id="accounts-list">
           <li class="group-heading">Bank</li>
-          <li class="currency-heading">AUD</li>
           <li><span class="item-name">Everyday Account</span><span class="item-amount amount-positive">$8,449.31</span></li>
           <li><span class="item-name">Progress Saver</span><span class="item-amount amount-positive">$7,713.84</span></li>
           <li class="subtotal-row"><span class="item-name">Subtotal (AUD)</span><span class="item-amount">$16,163.15</span></li>
-          <li class="currency-heading">SGD</li>
           <li><span class="item-name">Savings Account</span><span class="item-amount amount-positive">S$5,521.23</span></li>
           <li class="subtotal-row"><span class="item-name">Subtotal (SGD)</span><span class="item-amount">S$5,521.23</span></li>
+          <li class="group-heading">Mortgages</li>
+          <li><span class="item-name">Home Loan</span><span class="item-amount amount-negative">-$359,253.57</span></li>
+          <li class="subtotal-row"><span class="item-name">Subtotal (AUD)</span><span class="item-amount amount-negative">-$359,253.57</span></li>
+          <li class="grand-total-row"><span class="item-name">Total (AUD)</span><span class="item-amount amount-negative">-$343,090.42</span></li>
+          <li class="grand-total-row grand-total-row-extra"><span class="item-name">Total (SGD)</span><span class="item-amount amount-positive">S$5,521.23</span></li>
+        </ul>
+      </section>
+      <section id="debts-section">
+        <h2>Cards &amp; Loans</h2>
+        <ul id="debts-list">
           <li class="group-heading">Credit Cards</li>
           <li><span class="item-name">Everyday Visa</span><span class="item-amount amount-negative">-$39.92</span></li>
           <li><span class="item-name">Rewards Mastercard</span><span class="item-amount amount-negative">-$838.07</span></li>
           <li class="subtotal-row"><span class="item-name">Subtotal (AUD)</span><span class="item-amount amount-negative">-$877.99</span></li>
-          <li class="group-heading">Mortgages</li>
-          <li><span class="item-name">Home Loan</span><span class="item-amount amount-negative">-$359,253.57</span></li>
-          <li class="subtotal-row"><span class="item-name">Subtotal (AUD)</span><span class="item-amount amount-negative">-$359,253.57</span></li>
-          <li class="grand-total-row"><span class="item-name">Total (AUD)</span><span class="item-amount amount-negative">-$337,409.54</span></li>
+          <li class="group-heading">Loans</li>
+          <li><span class="item-name">Car Loan</span><span class="item-amount amount-negative">-$18,240.00</span></li>
+          <li class="subtotal-row"><span class="item-name">Subtotal (AUD)</span><span class="item-amount amount-negative">-$18,240.00</span></li>
+          <li class="grand-total-row"><span class="item-name">Total (AUD)</span><span class="item-amount amount-negative">-$19,117.99</span></li>
         </ul>
       </section>
       <section id="budget-section">
@@ -56,11 +64,88 @@
           <h2>June 2026</h2>
           <button class="month-nav">&#8250;</button>
         </div>
-        <div class="budget-mode-note">Actual spending (PocketSmith only forecasts the current month)</div>
+        <div class="budget-mode-note">Actual vs budget</div>
+        <div class="budget-total">
+          <div class="budget-total-meta">
+            <span>Net Surplus</span>
+            <span class="budget-amount-line amount-negative">
+              <span>$1,967.26 / $2,000.00</span>
+              <span class="budget-diff">-$32.74</span>
+            </span>
+          </div>
+          <div class="budget-bar-track"><div class="budget-bar-fill over" style="width:98.4%"></div></div>
+        </div>
         <ul id="budget-list">
-          <li class="budget-row"><div class="budget-meta"><span class="item-name"><span class="budget-dot" style="background:#22875a"></span>Groceries</span><span class="item-amount">$412.30</span></div></li>
-          <li class="budget-row"><div class="budget-meta"><span class="item-name"><span class="budget-dot" style="background:#2d9cdb"></span>Household Expenses</span><span class="item-amount">$1,890.44</span></div></li>
-          <li class="budget-row"><div class="budget-meta"><span class="item-name"><span class="budget-dot" style="background:#eb5757"></span>Mortgage</span><span class="item-amount">$4,188.98</span></div></li>
+          <li class="group-heading">Incomes</li>
+          <li class="budget-row">
+            <div class="budget-meta">
+              <span class="item-name"><span class="budget-dot" style="background:#22875a"></span>Salary</span>
+              <span class="item-amount budget-amount-line amount-negative">
+                <span>$3,900.00 / $4,000.00</span>
+                <span class="budget-diff amount-negative">-$100.00</span>
+              </span>
+            </div>
+            <div class="budget-bar-track"><div class="budget-bar-fill over" style="width:97.5%"></div></div>
+          </li>
+          <li class="budget-row">
+            <div class="budget-meta">
+              <span class="item-name"><span class="budget-dot" style="background:#2d9cdb"></span>Freelance</span>
+              <span class="item-amount budget-amount-line amount-negative">
+                <span>$750.00 / $800.00</span>
+                <span class="budget-diff amount-negative">-$50.00</span>
+              </span>
+            </div>
+            <div class="budget-bar-track"><div class="budget-bar-fill over" style="width:93.8%"></div></div>
+          </li>
+          <li class="budget-row budget-subtotal-row">
+            <div class="budget-meta">
+              <span class="item-name">Incomes Total</span>
+              <span class="item-amount budget-amount-line amount-negative">
+                <span>$4,650.00 / $4,800.00</span>
+                <span class="budget-diff amount-negative">-$150.00</span>
+              </span>
+            </div>
+          </li>
+          <li class="group-heading">Expenses</li>
+          <li class="budget-row">
+            <div class="budget-meta">
+              <span class="item-name"><span class="budget-dot" style="background:#f2994a"></span>Groceries</span>
+              <span class="item-amount budget-amount-line amount-negative">
+                <span>$412.30 / $400.00</span>
+                <span class="budget-diff amount-negative">-$12.30</span>
+              </span>
+            </div>
+            <div class="budget-bar-track"><div class="budget-bar-fill over" style="width:100%"></div></div>
+          </li>
+          <li class="budget-row">
+            <div class="budget-meta">
+              <span class="item-name"><span class="budget-dot" style="background:#eb5757"></span>Household Expenses</span>
+              <span class="item-amount budget-amount-line">
+                <span>$1,890.44 / $2,000.00</span>
+                <span class="budget-diff amount-positive">+$109.56</span>
+              </span>
+            </div>
+            <div class="budget-bar-track"><div class="budget-bar-fill" style="width:94.5%"></div></div>
+          </li>
+          <li class="budget-row">
+            <div class="budget-meta">
+              <span class="item-name"><span class="budget-dot" style="background:#9b51e0"></span>Personal</span>
+              <span class="item-amount budget-amount-line">
+                <span>$380.00 / $400.00</span>
+                <span class="budget-diff amount-positive">+$20.00</span>
+              </span>
+            </div>
+            <div class="budget-bar-track"><div class="budget-bar-fill" style="width:95%"></div></div>
+          </li>
+          <li class="budget-row budget-subtotal-row">
+            <div class="budget-meta">
+              <span class="item-name">Expenses Total</span>
+              <span class="item-amount budget-amount-line">
+                <span>$2,682.74 / $2,800.00</span>
+                <span class="budget-diff amount-positive">+$117.26</span>
+              </span>
+            </div>
+          </li>
         </ul>
       </section>
     </div>
