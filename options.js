@@ -1,4 +1,5 @@
 import { splitAccountsIntoPanels, groupAccountsByType } from "./account-utils.js";
+import { partitionBudgetItems } from "./budget-utils.js";
 
 const API_BASE = "https://api.pocketsmith.com/v2";
 
@@ -8,6 +9,8 @@ const cashAccountSelect = document.getElementById("cash-account-select");
 const cashAccountStatus = document.getElementById("cash-account-status");
 const dashboardAccountsList = document.getElementById("dashboard-accounts-list");
 const dashboardAccountsStatus = document.getElementById("dashboard-accounts-status");
+const dashboardBudgetList = document.getElementById("dashboard-budget-list");
+const dashboardBudgetStatus = document.getElementById("dashboard-budget-status");
 
 function escapeHtml(str) {
   const div = document.createElement("div");
@@ -92,13 +95,13 @@ function buildAccountColumn(title, accounts, hiddenAccountIds) {
 
   for (const { label, accounts: group } of groupAccountsByType(accounts)) {
     const groupHeading = document.createElement("div");
-    groupHeading.className = "account-group-heading";
+    groupHeading.className = "option-group-heading";
     groupHeading.textContent = label;
     column.appendChild(groupHeading);
 
     for (const account of group) {
       const item = document.createElement("label");
-      item.className = "account-checkbox";
+      item.className = "option-checkbox";
 
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
@@ -127,10 +130,78 @@ async function toggleDashboardAccount(accountId, visible) {
   setTimeout(() => (dashboardAccountsStatus.textContent = ""), 2000);
 }
 
+async function loadDashboardBudgetCategories(apiKey) {
+  if (!apiKey) {
+    dashboardBudgetList.innerHTML = `<p class="muted">Add your API key above first…</p>`;
+    return;
+  }
+
+  try {
+    const me = await apiFetch("/me", apiKey);
+    const budget = await apiFetch(`/users/${me.id}/budget?roll_up=1`, apiKey);
+    const { hiddenBudgetCategoryIds } = await chrome.storage.local.get("hiddenBudgetCategoryIds");
+    renderDashboardBudgetCategories(budget, new Set(hiddenBudgetCategoryIds || []));
+  } catch (err) {
+    dashboardBudgetList.innerHTML = `<p class="muted">${escapeHtml(err.message || "Failed to load budget categories.")}</p>`;
+  }
+}
+
+function renderDashboardBudgetCategories(budget, hiddenCategoryIds) {
+  const { incomes, expenses } = partitionBudgetItems(budget);
+  dashboardBudgetList.innerHTML = "";
+
+  if (!incomes.length && !expenses.length) {
+    dashboardBudgetList.innerHTML = `<p class="muted">No budgeted categories this month.</p>`;
+    return;
+  }
+
+  if (incomes.length) dashboardBudgetList.appendChild(buildBudgetGroup("Incomes", incomes, hiddenCategoryIds));
+  if (expenses.length) dashboardBudgetList.appendChild(buildBudgetGroup("Expenses", expenses, hiddenCategoryIds));
+}
+
+function buildBudgetGroup(label, entries, hiddenCategoryIds) {
+  const fragment = document.createDocumentFragment();
+
+  const groupHeading = document.createElement("div");
+  groupHeading.className = "option-group-heading";
+  groupHeading.textContent = label;
+  fragment.appendChild(groupHeading);
+
+  for (const { item } of entries) {
+    const checkboxItem = document.createElement("label");
+    checkboxItem.className = "option-checkbox";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = !hiddenCategoryIds.has(String(item.category.id));
+    checkbox.addEventListener("change", () => toggleDashboardBudgetCategory(item.category.id, checkbox.checked));
+
+    checkboxItem.appendChild(checkbox);
+    checkboxItem.appendChild(document.createTextNode(item.category.title));
+    fragment.appendChild(checkboxItem);
+  }
+
+  return fragment;
+}
+
+async function toggleDashboardBudgetCategory(categoryId, visible) {
+  const { hiddenBudgetCategoryIds } = await chrome.storage.local.get("hiddenBudgetCategoryIds");
+  const hidden = new Set(hiddenBudgetCategoryIds || []);
+  const id = String(categoryId);
+
+  if (visible) hidden.delete(id);
+  else hidden.add(id);
+
+  await chrome.storage.local.set({ hiddenBudgetCategoryIds: [...hidden] });
+  dashboardBudgetStatus.textContent = "Saved.";
+  setTimeout(() => (dashboardBudgetStatus.textContent = ""), 2000);
+}
+
 chrome.storage.local.get("apiKey", ({ apiKey }) => {
   if (apiKey) input.value = apiKey;
   loadCashAccounts(apiKey);
   loadDashboardAccounts(apiKey);
+  loadDashboardBudgetCategories(apiKey);
 });
 
 document.getElementById("settings-form").addEventListener("submit", (e) => {
@@ -141,6 +212,7 @@ document.getElementById("settings-form").addEventListener("submit", (e) => {
     setTimeout(() => (status.textContent = ""), 2000);
     loadCashAccounts(apiKey);
     loadDashboardAccounts(apiKey);
+    loadDashboardBudgetCategories(apiKey);
   });
 });
 

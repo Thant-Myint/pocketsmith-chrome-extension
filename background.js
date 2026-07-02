@@ -1,4 +1,4 @@
-import { computeBudgetTotals, computePacedStatus } from "./budget-utils.js";
+import { computeBudgetTotals, computePacedStatus, filterBudgetByHiddenCategories } from "./budget-utils.js";
 
 const API_BASE = "https://api.pocketsmith.com/v2";
 const ALARM_NAME = "refresh-budget-badge";
@@ -16,13 +16,14 @@ async function clearBadge() {
 }
 
 async function updateBadge() {
-  const { apiKey } = await chrome.storage.local.get("apiKey");
+  const { apiKey, hiddenBudgetCategoryIds } = await chrome.storage.local.get(["apiKey", "hiddenBudgetCategoryIds"]);
   if (!apiKey) return clearBadge();
 
   try {
     const me = await apiFetch("/me", apiKey);
     const budget = await apiFetch(`/users/${me.id}/budget?roll_up=1`, apiKey);
-    const totals = computeBudgetTotals(budget);
+    const filtered = filterBudgetByHiddenCategories(budget, new Set(hiddenBudgetCategoryIds || []));
+    const totals = computeBudgetTotals(filtered);
     const status = totals && computePacedStatus(totals.totalActual, totals.totalForecast);
     if (!status) return clearBadge();
 
@@ -43,7 +44,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM_NAME) updateBadge();
 });
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes.apiKey) updateBadge();
+  if (area === "local" && (changes.apiKey || changes.hiddenBudgetCategoryIds)) updateBadge();
 });
 chrome.runtime.onMessage.addListener((message) => {
   if (message?.type === "refresh-badge") updateBadge();

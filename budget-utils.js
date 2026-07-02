@@ -1,19 +1,35 @@
 // Shared budget math used by both popup.js (rendering) and background.js (badge).
 
-// Net totals across all budgeted categories for a `/budget` response.
-// Expenses add to net spend; income subtracts from it (mirrors renderBudgetForecast).
-export function computeBudgetTotals(budget) {
+// Splits a `/budget` (or reconstructed past-month) response into the
+// non-transfer, actually-budgeted income and expense entries — i.e. exactly
+// what's rendered and totalled. Shared so popup.js's list and options.js's
+// category picker classify categories identically.
+export function partitionBudgetItems(budget) {
   const incomes = [];
   const expenses = [];
   for (const item of budget) {
     if (item.is_transfer) continue;
     if (item.expense && item.expense.total_forecast_amount !== 0) {
-      expenses.push({ analysis: item.expense, isIncome: false });
+      expenses.push({ item, analysis: item.expense, isIncome: false });
     } else if (item.income && item.income.total_forecast_amount !== 0) {
-      incomes.push({ analysis: item.income, isIncome: true });
+      incomes.push({ item, analysis: item.income, isIncome: true });
     }
   }
+  return { incomes, expenses };
+}
 
+// Excludes budget items whose category is in hiddenCategoryIds (a Set of
+// stringified category IDs), so a user's dashboard category picks apply
+// consistently to the rendered list, its totals, and the toolbar badge.
+export function filterBudgetByHiddenCategories(budget, hiddenCategoryIds) {
+  if (!hiddenCategoryIds || !hiddenCategoryIds.size) return budget;
+  return budget.filter((item) => !hiddenCategoryIds.has(String(item.category.id)));
+}
+
+// Net totals across all budgeted categories for a `/budget` response.
+// Expenses add to net spend; income subtracts from it (mirrors renderBudgetForecast).
+export function computeBudgetTotals(budget) {
+  const { incomes, expenses } = partitionBudgetItems(budget);
   const budgeted = [...incomes, ...expenses];
   if (!budgeted.length) return null;
 
