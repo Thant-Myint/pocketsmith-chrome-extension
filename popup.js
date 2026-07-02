@@ -23,7 +23,8 @@ const state = {
   userId: null,
   baseCurrency: null,
   selectedMonth: startOfMonth(new Date()),
-  categoryMap: null,
+  budgetStructure: null,
+  scenarioIds: null,
 };
 
 const CATEGORY_COLORS = [
@@ -87,6 +88,12 @@ function formatMoney(amount, currencyCode) {
   } catch {
     return amount.toFixed(2);
   }
+}
+
+// Signed variance, e.g. "+$300.00" (favourable) or "-$87.58" (unfavourable).
+// Positive means under budget for expenses / above target for income.
+function formatDiff(diff, currencyCode) {
+  return `${diff >= 0 ? "+" : "-"}${formatMoney(Math.abs(diff), currencyCode)}`;
 }
 
 const ACCOUNT_TYPE_LABELS = {
@@ -211,16 +218,19 @@ function renderBudgetForecast(budget) {
   els.budgetList.innerHTML = "";
 
   // Each item may have an `expense` or `income` budget analysis (or both).
-  // Normalise to a flat list of renderable entries.
-  const budgeted = [];
+  // Normalise to separate income and expense lists.
+  const incomes = [];
+  const expenses = [];
   for (const item of budget) {
     if (item.is_transfer) continue;
     if (item.expense && item.expense.total_forecast_amount !== 0) {
-      budgeted.push({ item, analysis: item.expense, isIncome: false });
+      expenses.push({ item, analysis: item.expense, isIncome: false });
     } else if (item.income && item.income.total_forecast_amount !== 0) {
-      budgeted.push({ item, analysis: item.income, isIncome: true });
+      incomes.push({ item, analysis: item.income, isIncome: true });
     }
   }
+
+  const budgeted = [...incomes, ...expenses];
 
   if (!budgeted.length) {
     els.budgetList.innerHTML = `<li class="item-name">No budgeted categories this month.</li>`;
@@ -235,29 +245,43 @@ function renderBudgetForecast(budget) {
     sum + (isIncome ? -Math.abs(analysis.total_forecast_amount) : Math.abs(analysis.total_forecast_amount)), 0);
   renderBudgetTotal(totalActual, totalForecast, budgeted[0].analysis.currency_code);
 
-  budgeted.forEach(({ item, analysis, isIncome }, i) => {
-    const actual = Math.abs(analysis.total_actual_amount);
-    const forecast = Math.abs(analysis.total_forecast_amount);
-    const percent = forecast ? Math.min(100, (actual / forecast) * 100) : 0;
-    // For expenses: over budget is bad. For income: under received is bad.
-    const over = isIncome ? actual < forecast : actual > forecast;
-    const color = item.category.colour || CATEGORY_COLORS[i % CATEGORY_COLORS.length];
+  const renderSection = (entries, label, colorOffset) => {
+    if (!entries.length) return;
+    const heading = document.createElement("li");
+    heading.className = "group-heading";
+    heading.textContent = label;
+    els.budgetList.appendChild(heading);
 
-    const li = document.createElement("li");
-    li.className = "budget-row";
-    li.innerHTML = `
-      <div class="budget-meta">
-        <span class="item-name"><span class="budget-dot" style="background:${color}"></span>${escapeHtml(item.category.title)}${isIncome ? ' <span class="budget-income-tag">income</span>' : ""}</span>
-        <span class="item-amount ${over ? "amount-negative" : ""}">
-          ${formatMoney(actual, analysis.currency_code)} / ${formatMoney(forecast, analysis.currency_code)}
-        </span>
-      </div>
-      <div class="budget-bar-track">
-        <div class="budget-bar-fill ${over ? "over" : ""}" style="width:${percent}%"></div>
-      </div>
-    `;
-    els.budgetList.appendChild(li);
-  });
+    entries.forEach(({ item, analysis, isIncome }, i) => {
+      const actual = Math.abs(analysis.total_actual_amount);
+      const forecast = Math.abs(analysis.total_forecast_amount);
+      const percent = forecast ? Math.min(100, (actual / forecast) * 100) : 0;
+      // For expenses: over budget is bad. For income: under received is bad.
+      const over = isIncome ? actual < forecast : actual > forecast;
+      // Favourable variance is positive: money left for expenses, surplus for income.
+      const diff = isIncome ? actual - forecast : forecast - actual;
+      const color = item.category.colour || CATEGORY_COLORS[(colorOffset + i) % CATEGORY_COLORS.length];
+
+      const li = document.createElement("li");
+      li.className = "budget-row";
+      li.innerHTML = `
+        <div class="budget-meta">
+          <span class="item-name"><span class="budget-dot" style="background:${color}"></span>${escapeHtml(item.category.title)}</span>
+          <span class="item-amount budget-amount-line ${over ? "amount-negative" : ""}">
+            <span>${formatMoney(actual, analysis.currency_code)} / ${formatMoney(forecast, analysis.currency_code)}</span>
+            <span class="budget-diff ${diff >= 0 ? "amount-positive" : "amount-negative"}">${formatDiff(diff, analysis.currency_code)}</span>
+          </span>
+        </div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill ${over ? "over" : ""}" style="width:${percent}%"></div>
+        </div>
+      `;
+      els.budgetList.appendChild(li);
+    });
+  };
+
+  renderSection(incomes, "Incomes", 0);
+  renderSection(expenses, "Expenses", incomes.length);
 }
 
 function renderBudgetTotal(actual, forecast, currencyCode) {
@@ -266,44 +290,31 @@ function renderBudgetTotal(actual, forecast, currencyCode) {
     return;
   }
 
-  // With signed values, the bar only makes sense when forecast is positive (net spend).
-  const percent = forecast > 0 ? Math.min(100, (actual / forecast) * 100) : 0;
-  const over = forecast > 0 ? actual > forecast : actual < forecast;
+  // When net is negative, income exceeds expenses — display as a surplus.
+  const isSurplus = forecast < 0;
+  const displayActual = Math.abs(actual);
+  const displayForecast = Math.abs(forecast);
+  const label = isSurplus ? "Net Surplus" : "Net Spend";
+
+  // Bar: how much of the planned surplus/spend has been realised.
+  const percent = displayForecast ? Math.min(100, (displayActual / displayForecast) * 100) : 0;
+  // Over budget (spend) or under surplus (income) — both are unfavourable.
+  const unfavourable = isSurplus ? displayActual < displayForecast : displayActual > displayForecast;
+  // Favourable variance is positive: spending under plan or surplus above plan.
+  const diff = isSurplus ? displayActual - displayForecast : displayForecast - displayActual;
 
   els.budgetTotal.innerHTML = `
     <div class="budget-total-meta">
-      <span>Overall</span>
-      <span class="${over ? "amount-negative" : ""}">
-        ${formatMoney(actual, currencyCode)} / ${formatMoney(forecast, currencyCode)}
+      <span>${label}</span>
+      <span class="budget-amount-line ${unfavourable ? "amount-negative" : "amount-positive"}">
+        <span>${formatMoney(displayActual, currencyCode)} / ${formatMoney(displayForecast, currencyCode)}</span>
+        <span class="budget-diff">${formatDiff(diff, currencyCode)}</span>
       </span>
     </div>
     <div class="budget-bar-track">
-      <div class="budget-bar-fill ${over ? "over" : ""}" style="width:${percent}%"></div>
+      <div class="budget-bar-fill ${unfavourable ? "over" : ""}" style="width:${percent}%"></div>
     </div>
   `;
-}
-
-function renderBudgetActual(categories) {
-  els.budgetList.innerHTML = "";
-  els.budgetTotal.innerHTML = "";
-
-  if (!categories.length) {
-    els.budgetList.innerHTML = `<li class="item-name">No spending recorded this month.</li>`;
-    return;
-  }
-
-  categories.forEach((cat, i) => {
-    const color = cat.colour || CATEGORY_COLORS[i % CATEGORY_COLORS.length];
-    const li = document.createElement("li");
-    li.className = "budget-row";
-    li.innerHTML = `
-      <div class="budget-meta">
-        <span class="item-name"><span class="budget-dot" style="background:${color}"></span>${escapeHtml(cat.title)}</span>
-        <span class="item-amount">${formatMoney(cat.amount, state.baseCurrency)}</span>
-      </div>
-    `;
-    els.budgetList.appendChild(li);
-  });
 }
 
 function escapeHtml(str) {
@@ -312,78 +323,77 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-async function ensureCategoryMap() {
-  if (state.categoryMap) return state.categoryMap;
-  const categories = await apiFetch(`/users/${state.userId}/categories`, state.apiKey);
-  const map = new Map();
-  for (const category of categories) map.set(category.id, category);
-  state.categoryMap = map;
-  return map;
+// The budget structure (which categories are budgeted, income vs expense) is
+// month-independent, so fetch it once. `/budget` always returns figures for the
+// current forecast period; past months need trend_analysis for their actuals.
+async function getBudgetStructure() {
+  if (state.budgetStructure) return state.budgetStructure;
+  state.budgetStructure = await apiFetch(`/users/${state.userId}/budget?roll_up=1`, state.apiKey);
+  return state.budgetStructure;
 }
 
-function topCategory(map, id) {
-  let category = map.get(id);
-  if (!category) return null;
-  while (category.parent_id && map.has(category.parent_id)) {
-    category = map.get(category.parent_id);
+function flattenCategoryIds(category) {
+  const ids = [category.id];
+  for (const child of category.children || []) {
+    ids.push(...flattenCategoryIds(child));
   }
-  return category;
+  return ids;
 }
 
-async function fetchMonthSpending(month) {
-  const map = await ensureCategoryMap();
+function scenarioIdsFromAccounts(accounts) {
+  const ids = new Set();
+  for (const account of accounts) {
+    for (const scenario of account.scenarios || []) ids.add(scenario.id);
+  }
+  return [...ids];
+}
+
+// trend_analysis requires the scenarios to analyse across; they live on each
+// account. Fetch and cache them (seeded by load() to avoid a duplicate call).
+async function getScenarioIds() {
+  if (state.scenarioIds) return state.scenarioIds;
+  const accounts = await apiFetch(`/users/${state.userId}/accounts`, state.apiKey);
+  state.scenarioIds = scenarioIdsFromAccounts(accounts);
+  return state.scenarioIds;
+}
+
+// Rebuild budget packages for a past month. `/budget` only reports the current
+// forecast period, so for each budgeted top-level category we ask trend_analysis
+// for its subtree over the selected month. This returns PocketSmith's own actual
+// (refunds netted) and the period forecast, matching the current-month view.
+async function fetchPastBudget(month) {
+  const [structure, scenarios] = await Promise.all([getBudgetStructure(), getScenarioIds()]);
   const startDate = formatDateParam(month);
   const endDate = formatDateParam(new Date(month.getFullYear(), month.getMonth() + 1, 0));
-  const totals = new Map();
-  const perPage = 100;
-  const maxPages = 10;
+  const scenarioParam = scenarios.join(",");
 
-  for (let page = 1; page <= maxPages; page++) {
-    const batch = await apiFetch(
-      `/users/${state.userId}/transactions?start_date=${startDate}&end_date=${endDate}&type=debit&per_page=${perPage}&page=${page}`,
-      state.apiKey
-    );
+  const packages = await Promise.all(
+    structure.map(async (pkg) => {
+      const ids = flattenCategoryIds(pkg.category).join(",");
+      const analysis = await apiFetch(
+        `/users/${state.userId}/trend_analysis?period=months&interval=1&start_date=${startDate}&end_date=${endDate}&categories=${ids}&scenarios=${scenarioParam}`,
+        state.apiKey
+      ).catch(() => null);
+      if (!analysis) return null;
+      return {
+        category: pkg.category,
+        is_transfer: pkg.is_transfer,
+        expense: analysis.expense,
+        income: analysis.income,
+      };
+    })
+  );
 
-    for (const tx of batch) {
-      if (tx.is_transfer) continue;
-      const amount = Math.abs(tx.amount_in_base_currency ?? tx.amount ?? 0);
-      if (!amount) continue;
-
-      let key, title, colour;
-      if (tx.category) {
-        const top = topCategory(map, tx.category.id) || tx.category;
-        key = top.id;
-        title = top.title;
-        colour = top.colour;
-      } else {
-        key = "uncategorised";
-        title = "Uncategorised";
-        colour = "#999999";
-      }
-
-      const existing = totals.get(key) || { title, colour, amount: 0 };
-      existing.amount += amount;
-      totals.set(key, existing);
-    }
-
-    if (batch.length < perPage) break;
-  }
-
-  return [...totals.values()].sort((a, b) => b.amount - a.amount);
+  return packages.filter(Boolean);
 }
 
 async function loadBudget() {
   els.budgetTitle.textContent = monthLabel(state.selectedMonth);
   const isCurrent = isSameMonth(state.selectedMonth, new Date());
-  els.budgetModeNote.textContent = isCurrent ? "" : "Actual spending (PocketSmith only forecasts the current month)";
+  els.budgetModeNote.textContent = isCurrent ? "" : "Actual vs budget";
 
-  if (isCurrent) {
-    const budget = await apiFetch(`/users/${state.userId}/budget?roll_up=1`, state.apiKey);
-    renderBudgetForecast(budget);
-  } else {
-    const categories = await fetchMonthSpending(state.selectedMonth);
-    renderBudgetActual(categories);
-  }
+  const budget = isCurrent ? await getBudgetStructure() : await fetchPastBudget(state.selectedMonth);
+  renderBudgetForecast(budget);
 }
 
 async function load() {
@@ -395,6 +405,8 @@ async function load() {
     return;
   }
   state.apiKey = apiKey;
+  state.budgetStructure = null;
+  state.scenarioIds = null;
 
   try {
     const me = await apiFetch("/me", apiKey);
@@ -406,6 +418,7 @@ async function load() {
       loadBudget(),
     ]);
 
+    state.scenarioIds = scenarioIdsFromAccounts(accounts);
     renderAccounts(accounts, state.baseCurrency);
 
     els.updatedAt.textContent = `Updated ${new Date().toLocaleTimeString(undefined, {

@@ -199,11 +199,12 @@ li:last-child {
 
 .budget-total-meta {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   font-weight: 700;
   font-size: 13px;
   margin-bottom: 4px;
+  gap: 1px;
 }
 
 .budget-total .budget-bar-track {
@@ -218,8 +219,9 @@ li:last-child {
 
 .budget-row .budget-meta {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
 }
 
 .budget-dot {
@@ -231,15 +233,15 @@ li:last-child {
   flex-shrink: 0;
 }
 
-.budget-income-tag {
-  font-size: 10px;
-  font-weight: 500;
-  color: #22875a;
-  background: rgba(34, 135, 90, 0.1);
-  border-radius: 3px;
-  padding: 1px 4px;
-  margin-left: 4px;
-  vertical-align: middle;
+.budget-amount-line {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+
+.budget-diff {
+  font-variant-numeric: tabular-nums;
 }
 
 .budget-bar-track {
