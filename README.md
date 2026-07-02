@@ -19,6 +19,15 @@ Chrome extension popup for quick lookups of your PocketSmith account balances an
 3. Click the extension icon, then **Open Settings** to paste in your API key.
 4. Click the icon again to see your balances and budget.
 
+## Version History
+
+- **2.3.0** — The cash account setting no longer defaults to an arbitrary account; the "+ Cash" button is greyed out with a tooltip until a cash account is chosen in Settings.
+- **2.2.0** — Add a "+ Cash" button to record manual cash transactions (payee, amount, category, backdatable date) directly to PocketSmith, with a configurable cash account in Settings.
+- **2.1.1** — Fix non-zero account balances (e.g. cash-type accounts) being silently dropped from the dashboard.
+- **2.1.0** — Add a pace-adjusted budget status badge (colour + %) to the toolbar icon, backed by a background service worker.
+- **2.0.0** — Redesign the popup with side-by-side Accounts / Cards & Loans / Budget columns, per-currency subtotals, an overall budget status bar, rounded whole-dollar amounts, and section totals for multi-category budgets.
+- **1.0.0** — Initial release: PocketSmith account balances and monthly budget lookup popup.
+
 ## Notes
 
 - The API key is stored locally via `chrome.storage.local` and only ever sent to `api.pocketsmith.com`.

@@ -31,9 +31,11 @@ async function loadCashAccounts(apiKey) {
     const accounts = await apiFetch(`/users/${me.id}/transaction_accounts`, apiKey);
     const { cashTransactionAccountId } = await chrome.storage.local.get("cashTransactionAccountId");
 
-    cashAccountSelect.innerHTML = accounts
+    const options = accounts
       .map((a) => `<option value="${a.id}">${escapeHtml(a.name)} (${escapeHtml(a.type)})</option>`)
       .join("");
+    // No option is selected by default — the user must explicitly choose one.
+    cashAccountSelect.innerHTML = `<option value="">— Select an account —</option>${options}`;
     cashAccountSelect.disabled = false;
 
     if (cashTransactionAccountId && accounts.some((a) => String(a.id) === String(cashTransactionAccountId))) {

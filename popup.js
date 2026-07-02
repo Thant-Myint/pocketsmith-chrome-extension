@@ -427,6 +427,19 @@ async function getCategories() {
   return state.categories;
 }
 
+function updateAddCashButtonState() {
+  if (!state.apiKey) {
+    els.addCashBtn.disabled = false;
+    els.addCashBtn.title = "Add cash transaction";
+  } else if (!state.cashAccountId) {
+    els.addCashBtn.disabled = true;
+    els.addCashBtn.title = "Select a cash account in Settings first";
+  } else {
+    els.addCashBtn.disabled = false;
+    els.addCashBtn.title = "Add cash transaction";
+  }
+}
+
 async function openAddCashModal() {
   if (!state.apiKey) {
     chrome.runtime.openOptionsPage();
@@ -586,12 +599,14 @@ async function load() {
     "apiKey",
     "cashTransactionAccountId",
   ]);
+  state.apiKey = apiKey || null;
+  state.cashAccountId = cashTransactionAccountId || null;
+  updateAddCashButtonState();
+
   if (!apiKey) {
     showError("Add your PocketSmith developer API key to get started.");
     return;
   }
-  state.apiKey = apiKey;
-  state.cashAccountId = cashTransactionAccountId || null;
   state.budgetStructure = null;
   state.scenarioIds = null;
   state.categories = null;

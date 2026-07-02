@@ -77,6 +77,13 @@ header h1 {
   background: rgba(255, 255, 255, 0.25);
 }
 
+#add-cash-btn:disabled {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.5);
+  cursor: not-allowed;
+}
+
 .modal-overlay {
   position: fixed;
   inset: 0;
