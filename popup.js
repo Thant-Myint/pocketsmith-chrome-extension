@@ -116,9 +116,9 @@ const ACCOUNT_TYPE_LABELS = {
 
 const ACCOUNT_TYPE_ORDER = Object.keys(ACCOUNT_TYPE_LABELS);
 
-// Types shown in the left "Accounts" panel and the middle "Cards & Loans" panel.
-// The "Home Loans" account is a `loans` account that we surface separately.
-const PANEL_ACCOUNT_TYPES = ["bank", "mortgage", "home_loans"];
+// Types shown in the "Cards & Loans" panel; every other type (including any
+// not explicitly listed in ACCOUNT_TYPE_LABELS) falls into the "Accounts" panel,
+// so no account type can be silently dropped from the dashboard.
 const PANEL_DEBT_TYPES = ["credits", "loans"];
 
 function isHomeLoanAccount(account) {
@@ -138,7 +138,7 @@ function renderAccounts(accounts, baseCurrency) {
 
   renderAccountPanel(
     els.accountsList,
-    normalized.filter((account) => PANEL_ACCOUNT_TYPES.includes(account.type)),
+    normalized.filter((account) => !PANEL_DEBT_TYPES.includes(account.type)),
     baseCurrency
   );
   renderAccountPanel(
