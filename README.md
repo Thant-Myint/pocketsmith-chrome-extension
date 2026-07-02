@@ -4,9 +4,10 @@ Chrome extension popup for quick lookups of your PocketSmith account balances an
 
 ## Features
 
-- **Accounts** — balances grouped by type (bank, cash, credit cards, loans, etc.), then subtotaled per currency within each group, with a grand total converted to your base currency.
-- **Budget** — an overall progress bar plus a per-category breakdown, with `‹ ›` buttons to browse other months.
-- For the current month, the overall bar and each category show actual spend against their PocketSmith forecast. Other months show actual spend only, grouped by top-level category, since PocketSmith's API only forecasts the current month.
+- **Accounts** — bank accounts and mortgages (with any account named "Home Loans" broken out into its own group), subtotaled per currency, with a grand total per currency. Zero-balance accounts are hidden.
+- **Cards & Loans** — credit cards and other loans, grouped and subtotaled the same way as Accounts.
+- **Budget** — a Net total bar plus a per-category breakdown split into Incomes and Expenses, with `‹ ›` buttons to browse other months.
+- Every month shows actual vs budgeted for each category, along with the signed variance (`+` favourable — under budget for expenses or above target for income; `−` unfavourable). The current month comes straight from PocketSmith's budget forecast; past months are reconstructed per category so the figures match PocketSmith's own budget page (actuals with refunds netted).
 
 ## Setup
 
@@ -21,4 +22,4 @@ Chrome extension popup for quick lookups of your PocketSmith account balances an
 ## Notes
 
 - The API key is stored locally via `chrome.storage.local` and only ever sent to `api.pocketsmith.com`.
-- The current month's budget comes from PocketSmith's `budget` endpoint (rolled up by parent category). Other months are computed from that month's transactions grouped by top-level category, since PocketSmith has no endpoint for a specific month's per-category budget.
+- The current month's budget comes from PocketSmith's `budget` endpoint (rolled up by parent category). Past months use the `trend_analysis` endpoint per budgeted category — the `budget` endpoint only reports the current forecast period, so each category's subtree is queried across all scenarios for the selected month.
