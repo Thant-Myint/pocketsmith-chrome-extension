@@ -4,7 +4,8 @@ Chrome extension popup for quick lookups of your PocketSmith account balances an
 
 ## Features
 
-- **Accounts** — balances grouped by type (bank, cash, credit cards, loans, etc.), then subtotaled per currency within each group, with a grand total converted to your base currency.
+- **Accounts** — bank accounts and mortgages (with any account named "Home Loans" broken out into its own group), subtotaled per currency, with a grand total per currency. Zero-balance accounts are hidden.
+- **Cards & Loans** — credit cards and other loans, grouped and subtotaled the same way as Accounts.
 - **Budget** — a Net total bar plus a per-category breakdown split into Incomes and Expenses, with `‹ ›` buttons to browse other months.
 - Every month shows actual vs budgeted for each category, along with the signed variance (`+` favourable — under budget for expenses or above target for income; `−` unfavourable). The current month comes straight from PocketSmith's budget forecast; past months are reconstructed per category so the figures match PocketSmith's own budget page (actuals with refunds netted).
 

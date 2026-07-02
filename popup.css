@@ -2,8 +2,13 @@
   box-sizing: border-box;
 }
 
+html,
 body {
-  width: 620px;
+  overflow-x: hidden;
+}
+
+body {
+  width: 758px;
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: #1b1b1b;
@@ -13,11 +18,15 @@ body {
 .columns {
   display: flex;
   align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .columns > section {
   flex: 1 1 0;
   min-width: 0;
+  overflow: hidden;
 }
 
 .columns > section + section {
@@ -75,6 +84,7 @@ ul {
   padding: 0;
   max-height: 420px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 li {
@@ -95,8 +105,28 @@ li:last-child {
   align-items: center;
 }
 
-#accounts-list li {
+#accounts-list li,
+#debts-list li {
   padding: 3px 0;
+}
+
+#accounts-list li,
+#debts-list li {
+  gap: 8px;
+}
+
+#accounts-list .item-name,
+#debts-list .item-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#accounts-list .item-amount,
+#debts-list .item-amount {
+  flex-shrink: 0;
 }
 
 .group-heading {
@@ -138,6 +168,12 @@ li:last-child {
   margin-top: 2px;
   padding-top: 5px;
   font-weight: 700;
+}
+
+.grand-total-row-extra {
+  border-top: 1px solid #eee;
+  margin-top: 0;
+  font-weight: 600;
 }
 
 .item-amount {
@@ -263,9 +299,18 @@ li:last-child {
 footer {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
   padding: 8px 14px 12px;
   font-size: 11px;
   color: #999;
+}
+
+#updated-at {
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
 }
 
 footer a {

@@ -6,6 +6,7 @@ const els = {
   errorMessage: document.getElementById("error-message"),
   content: document.getElementById("content"),
   accountsList: document.getElementById("accounts-list"),
+  debtsList: document.getElementById("debts-list"),
   budgetList: document.getElementById("budget-list"),
   budgetTitle: document.getElementById("budget-title"),
   budgetModeNote: document.getElementById("budget-mode-note"),
@@ -98,10 +99,11 @@ function formatDiff(diff, currencyCode) {
 
 const ACCOUNT_TYPE_LABELS = {
   bank: "Bank",
-  cash: "Cash",
+  mortgage: "Mortgages",
+  home_loans: "Home Loans",
   credits: "Credit Cards",
   loans: "Loans",
-  mortgage: "Mortgages",
+  cash: "Cash",
   stocks: "Stocks",
   vehicle: "Vehicles",
   property: "Property",
@@ -112,10 +114,42 @@ const ACCOUNT_TYPE_LABELS = {
 
 const ACCOUNT_TYPE_ORDER = Object.keys(ACCOUNT_TYPE_LABELS);
 
+// Types shown in the left "Accounts" panel and the middle "Cards & Loans" panel.
+// The "Home Loans" account is a `loans` account that we surface separately.
+const PANEL_ACCOUNT_TYPES = ["bank", "mortgage", "home_loans"];
+const PANEL_DEBT_TYPES = ["credits", "loans"];
+
+function isHomeLoanAccount(account) {
+  return account.type === "loans" && (account.title || "").trim().toLowerCase() === "home loans";
+}
+
 function renderAccounts(accounts, baseCurrency) {
-  els.accountsList.innerHTML = "";
+  const nonZeroAccounts = accounts.filter((account) => {
+    const balance = account.current_balance ?? 0;
+    return Math.abs(balance) > 1e-9;
+  });
+
+  // Reclassify the dedicated "Home Loans" account so it groups on its own.
+  const normalized = nonZeroAccounts.map((account) =>
+    isHomeLoanAccount(account) ? { ...account, type: "home_loans" } : account
+  );
+
+  renderAccountPanel(
+    els.accountsList,
+    normalized.filter((account) => PANEL_ACCOUNT_TYPES.includes(account.type)),
+    baseCurrency
+  );
+  renderAccountPanel(
+    els.debtsList,
+    normalized.filter((account) => PANEL_DEBT_TYPES.includes(account.type)),
+    baseCurrency
+  );
+}
+
+function renderAccountPanel(listEl, accounts, baseCurrency) {
+  listEl.innerHTML = "";
   if (!accounts.length) {
-    els.accountsList.innerHTML = `<li class="item-name">No accounts found.</li>`;
+    listEl.innerHTML = `<li class="item-name">No accounts found.</li>`;
     return;
   }
 
@@ -135,7 +169,7 @@ function renderAccounts(accounts, baseCurrency) {
     return ia - ib;
   });
 
-  let grandTotal = 0;
+  const grandTotalsByCurrency = new Map();
 
   for (const type of orderedTypes) {
     const group = groups.get(type);
@@ -143,7 +177,7 @@ function renderAccounts(accounts, baseCurrency) {
     const heading = document.createElement("li");
     heading.className = "group-heading";
     heading.textContent = ACCOUNT_TYPE_LABELS[type] || type;
-    els.accountsList.appendChild(heading);
+    listEl.appendChild(heading);
 
     const currencyGroups = new Map();
     for (const account of group) {
@@ -167,13 +201,6 @@ function renderAccounts(accounts, baseCurrency) {
         (a, b) => (b.current_balance ?? 0) - (a.current_balance ?? 0)
       );
 
-      if (orderedCurrencies.length > 1) {
-        const currencyHeading = document.createElement("li");
-        currencyHeading.className = "currency-heading";
-        currencyHeading.textContent = currency;
-        els.accountsList.appendChild(currencyHeading);
-      }
-
       let currencyTotal = 0;
 
       for (const account of accountsForCurrency) {
@@ -186,10 +213,11 @@ function renderAccounts(accounts, baseCurrency) {
             ${formatMoney(balance, account.currency_code)}
           </span>
         `;
-        els.accountsList.appendChild(li);
+        listEl.appendChild(li);
       }
 
-      grandTotal += currencyTotalInBase(accountsForCurrency);
+      const existingCurrencyTotal = grandTotalsByCurrency.get(currency) ?? 0;
+      grandTotalsByCurrency.set(currency, existingCurrencyTotal + currencyTotal);
 
       const subtotal = document.createElement("li");
       subtotal.className = "subtotal-row";
@@ -199,19 +227,25 @@ function renderAccounts(accounts, baseCurrency) {
           ${formatMoney(currencyTotal, currency)}
         </span>
       `;
-      els.accountsList.appendChild(subtotal);
+      listEl.appendChild(subtotal);
     }
   }
 
-  const total = document.createElement("li");
-  total.className = "grand-total-row";
-  total.innerHTML = `
-    <span class="item-name">Total (${(baseCurrency || "").toUpperCase()})</span>
-    <span class="item-amount ${grandTotal < 0 ? "amount-negative" : "amount-positive"}">
-      ${formatMoney(grandTotal, baseCurrency)}
-    </span>
-  `;
-  els.accountsList.appendChild(total);
+  const orderedGrandTotals = [...grandTotalsByCurrency.entries()].sort(
+    (a, b) => Math.abs(b[1]) - Math.abs(a[1])
+  );
+
+  orderedGrandTotals.forEach(([currency, totalAmount], idx) => {
+    const total = document.createElement("li");
+    total.className = `grand-total-row${idx > 0 ? " grand-total-row-extra" : ""}`;
+    total.innerHTML = `
+      <span class="item-name">Total (${currency})</span>
+      <span class="item-amount ${totalAmount < 0 ? "amount-negative" : "amount-positive"}">
+        ${formatMoney(totalAmount, currency)}
+      </span>
+    `;
+    listEl.appendChild(total);
+  });
 }
 
 function renderBudgetForecast(budget) {
