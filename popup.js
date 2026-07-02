@@ -132,7 +132,7 @@ function formatDiff(diff, currencyCode) {
 }
 
 const ACCOUNT_TYPE_LABELS = {
-  bank: "Bank",
+  bank: "Banks",
   mortgage: "Mortgages",
   home_loans: "Home Loans",
   credits: "Credit Cards",
