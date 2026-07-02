@@ -84,14 +84,14 @@ function formatMoney(amount, currencyCode) {
     return new Intl.NumberFormat(undefined, {
       style: "currency",
       currency: (currencyCode || "usd").toUpperCase(),
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 0,
     }).format(amount);
   } catch {
-    return amount.toFixed(2);
+    return Math.round(amount).toString();
   }
 }
 
-// Signed variance, e.g. "+$300.00" (favourable) or "-$87.58" (unfavourable).
+// Signed variance, e.g. "+$300" (favourable) or "-$88" (unfavourable).
 // Positive means under budget for expenses / above target for income.
 function formatDiff(diff, currencyCode) {
   return `${diff >= 0 ? "+" : "-"}${formatMoney(Math.abs(diff), currencyCode)}`;
