@@ -14,9 +14,10 @@ See your PocketSmith accounts and budget at a glance, without opening a browser 
 
 PocketSmith Budget is a lightweight popup that shows:
 
-- **Account balances**, grouped by type (bank, credit cards, loans, etc.), with subtotals per group and a grand total converted to your base currency.
-- **This month's budget**, compared against your PocketSmith forecast, with progress bars showing what's on track and what's over.
-- **Month navigation** — browse previous or future months. For months other than the current one, it shows actual spending per category (PocketSmith's API only forecasts the current month).
+- **Accounts**, grouped by type (bank, mortgages, etc.) and subtotaled per currency, with a grand total per currency. Zero-balance accounts are hidden.
+- **Cards & Loans**, a separate panel for credit cards and other loans, grouped and subtotaled the same way.
+- **Budget**, split into Incomes and Expenses with a running total for each, plus an overall Net Spend/Surplus bar — compared against your PocketSmith forecast, with progress bars showing what's on track and what's over.
+- **Month navigation** — browse previous or future months. For months other than the current one, it shows actual spending per category matched against PocketSmith's own budget figures (PocketSmith's API only forecasts the current month).
 
 Setup takes under a minute: paste your PocketSmith developer API key (from PocketSmith → Settings → Security → Developer Keys) into the extension's settings page, and you're done.
 
@@ -48,7 +49,7 @@ This extension's single purpose is to display a user's PocketSmith account balan
 Used to save the user's PocketSmith developer API key locally on their device (chrome.storage.local), so they don't have to re-enter it every time they open the popup.
 
 **host_permissions: https://api.pocketsmith.com/***
-Required to call the PocketSmith API directly from the browser to fetch the user's accounts, categories, budget, and transactions. No other host is contacted.
+Required to call the PocketSmith API directly from the browser to fetch the user's accounts, budget, and per-category spending trends. No other host is contacted.
 
 ## Data usage disclosure (Privacy practices tab)
 
