@@ -73,6 +73,31 @@ header h1 {
   line-height: 1;
 }
 
+#add-cash-btn,
+#currency-toggle-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#add-cash-btn:hover,
+#currency-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+#add-cash-btn:disabled {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.5);
+  cursor: not-allowed;
+}
+
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -101,20 +126,21 @@ header h1 {
   margin: 0 0 10px;
 }
 
-#settings-form {
+#add-cash-form {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
-#settings-form label {
+#add-cash-form label {
   font-size: 11px;
   font-weight: 600;
   color: #666;
   margin-top: 6px;
 }
 
-#settings-form input {
+#add-cash-form input,
+#add-cash-form select {
   padding: 8px 10px;
   font-size: 13px;
   border: 1px solid #ccc;
@@ -122,14 +148,18 @@ header h1 {
   width: 100%;
 }
 
-.settings-hint {
-  font-size: 11px;
-  color: #888;
-  margin: 6px 0 0;
+.amount-row {
+  display: flex;
+  gap: 6px;
 }
 
-.settings-hint a {
-  color: #6b2c81;
+.amount-row select {
+  flex: 0 0 100px;
+}
+
+.amount-row input {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .cash-error {
@@ -153,14 +183,19 @@ header h1 {
   cursor: pointer;
 }
 
-#settings-save-btn {
+#cash-save-btn {
   background: #6b2c81;
   color: #fff;
   border: none;
 }
 
-#settings-save-btn:hover {
+#cash-save-btn:hover {
   background: #582269;
+}
+
+#cash-save-btn:disabled {
+  background: #b9a4c2;
+  cursor: default;
 }
 
 .secondary-btn {
@@ -442,12 +477,13 @@ footer a {
   padding: 32px 16px;
 }
 
-#error button {
+#error a {
+  display: inline-block;
   margin-top: 10px;
   padding: 8px 16px;
   border: 1px solid #6b2c81;
   color: #6b2c81;
-  background: none;
+  text-decoration: none;
   border-radius: 6px;
   cursor: pointer;
 }

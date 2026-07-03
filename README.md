@@ -21,9 +21,9 @@ Chrome extension popup for quick lookups of your PocketSmith account balances an
 
 ## PWA (beta)
 
-A read-only version of the dashboard (Accounts, Cards & Loans, Budget with month navigation) also runs as an installable web app, so the same snapshot is reachable from any browser, phone, or desktop — not just Chrome. It lives in `pwa/` and reuses `account-utils.js` and `budget-utils.js` unchanged from the extension.
+The dashboard also runs as an installable web app, so the same snapshot is reachable from any browser, phone, or desktop — not just Chrome. It lives in `pwa/` and reuses `account-utils.js`, `budget-utils.js`, and `currency-utils.js` unchanged from the extension. Feature set matches the extension: Accounts, Cards & Loans, Budget with month navigation, the currency-conversion toggle, the "+ Cash" transaction form, and a Settings page (`pwa/settings.html`) for the API key, cash account, currency pair, and per-account/per-category dashboard visibility.
 
-To try it locally: serve the repo root with any static file server (e.g. `python3 -m http.server`) and open `/pwa/index.html`. It talks directly to `api.pocketsmith.com` from the browser (PocketSmith's API allows cross-origin requests), so no backend is needed. The currency toggle and "+ Cash" actions from the extension aren't in the PWA yet.
+To try it locally: serve the repo root with any static file server (e.g. `python3 -m http.server`) and open `/pwa/index.html`. It talks directly to `api.pocketsmith.com` from the browser (PocketSmith's API allows cross-origin requests), so no backend is needed. Settings are stored in `localStorage` rather than `chrome.storage.local`.
 
 ## Version History
 
