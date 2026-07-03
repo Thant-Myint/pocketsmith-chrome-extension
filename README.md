@@ -19,11 +19,37 @@ Chrome extension popup for quick lookups of your PocketSmith account balances an
 3. Click the extension icon, then **Open Settings** to paste in your API key.
 4. Click the icon again to see your balances and budget.
 
+## Development
+
+- Extension code lives at the repo root (`popup.*`, `options.*`, shared `*-utils.js`, and `background.js`).
+- PWA code lives in `pwa/` and reuses the same shared utility modules as the extension.
+- This project currently calls `https://api.pocketsmith.com/v2` directly from the client (extension and PWA). There is no backend service in this repository.
+
 ## PWA (beta)
 
 The dashboard also runs as an installable web app, so the same snapshot is reachable from any browser, phone, or desktop — not just Chrome. It lives in `pwa/` and reuses `account-utils.js`, `budget-utils.js`, and `currency-utils.js` unchanged from the extension. Feature set matches the extension: Accounts, Cards & Loans, Budget with month navigation, the currency-conversion toggle, the "+ Cash" transaction form, and a Settings page (`pwa/settings.html`) for the API key, cash account, currency pair, and per-account/per-category dashboard visibility.
 
 To try it locally: serve the repo root with any static file server (e.g. `python3 -m http.server`) and open `/pwa/index.html`. It talks directly to `api.pocketsmith.com` from the browser (PocketSmith's API allows cross-origin requests), so no backend is needed. Settings are stored in `localStorage` rather than `chrome.storage.local`.
+
+## Store Assets & Packaging
+
+Use the script below to regenerate Chrome Web Store screenshots and rebuild the extension zip:
+
+```bash
+./scripts/render-store-assets.sh
+```
+
+What it does:
+
+- Uses a local Chrome/Chromium binary (or `CHROME_PATH` if set) to render `store-assets/screenshot1.html` and `store-assets/screenshot2.html` into PNGs.
+- Reads the current extension version from `manifest.json`.
+- Rebuilds `store-assets/pocketsmith-budget-v<version>.zip` from the extension files and icons.
+
+Generated outputs:
+
+- `store-assets/screenshot1.png`
+- `store-assets/screenshot2.png`
+- `store-assets/pocketsmith-budget-v2.7.0.zip` (versioned filename changes with `manifest.json`)
 
 ## Version History
 
