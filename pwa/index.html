@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6b2c81">
+  <title>PocketSmith Snapshot</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="../icons/icon48.png">
+  <link rel="apple-touch-icon" href="../icons/icon128.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <h1>PocketSmith</h1>
+    <div class="header-actions">
+      <button id="refresh-btn" title="Refresh">&#8635;</button>
+    </div>
+  </header>
+
+  <div id="loading" class="state">Loading…</div>
+
+  <div id="error" class="state hidden">
+    <p id="error-message"></p>
+    <button id="open-settings">Open Settings</button>
+  </div>
+
+  <div id="content" class="hidden">
+    <div class="columns">
+      <section id="accounts-section">
+        <h2>Accounts</h2>
+        <ul id="accounts-list"></ul>
+      </section>
+
+      <section id="debts-section">
+        <h2>Cards &amp; Loans</h2>
+        <ul id="debts-list"></ul>
+      </section>
+
+      <section id="budget-section">
+        <div class="budget-header">
+          <button id="prev-month" class="month-nav" title="Previous month">&#8249;</button>
+          <h2 id="budget-title">This month's budget</h2>
+          <button id="next-month" class="month-nav" title="Next month">&#8250;</button>
+        </div>
+        <div id="budget-mode-note" class="budget-mode-note"></div>
+        <div id="budget-total" class="budget-total"></div>
+        <ul id="budget-list"></ul>
+      </section>
+    </div>
+
+    <footer>
+      <a href="#" id="settings-link">Settings</a>
+      <span id="updated-at"></span>
+    </footer>
+  </div>
+
+  <div id="settings-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>Settings</h2>
+      <form id="settings-form">
+        <label for="api-key-input">PocketSmith developer API key</label>
+        <input type="password" id="api-key-input" placeholder="Paste your API key" autocomplete="off">
+        <p class="settings-hint">
+          Get one from <a href="https://my.pocketsmith.com/security" target="_blank" rel="noopener">PocketSmith → Settings → Security → Developer Keys</a>.
+          Stored only in this browser.
+        </p>
+
+        <div id="settings-error" class="cash-error hidden"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="settings-cancel-btn" class="secondary-btn">Cancel</button>
+          <button type="submit" id="settings-save-btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
