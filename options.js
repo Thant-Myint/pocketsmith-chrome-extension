@@ -11,6 +11,9 @@ const dashboardAccountsList = document.getElementById("dashboard-accounts-list")
 const dashboardAccountsStatus = document.getElementById("dashboard-accounts-status");
 const dashboardBudgetList = document.getElementById("dashboard-budget-list");
 const dashboardBudgetStatus = document.getElementById("dashboard-budget-status");
+const currencyASelect = document.getElementById("currency-a-select");
+const currencyBSelect = document.getElementById("currency-b-select");
+const currencyConversionStatus = document.getElementById("currency-conversion-status");
 
 function escapeHtml(str) {
   const div = document.createElement("div");
@@ -197,11 +200,62 @@ async function toggleDashboardBudgetCategory(categoryId, visible) {
   setTimeout(() => (dashboardBudgetStatus.textContent = ""), 2000);
 }
 
+async function loadCurrencyConversionOptions(apiKey) {
+  if (!apiKey) {
+    currencyASelect.innerHTML = `<option value="">Add your API key above first…</option>`;
+    currencyBSelect.innerHTML = currencyASelect.innerHTML;
+    currencyASelect.disabled = true;
+    currencyBSelect.disabled = true;
+    return;
+  }
+
+  try {
+    const me = await apiFetch("/me", apiKey);
+    const accounts = await apiFetch(`/users/${me.id}/accounts`, apiKey);
+    const currencies = [...new Set(accounts.map((a) => (a.currency_code || "").toLowerCase()).filter(Boolean))].sort();
+    const { currencyConversionA, currencyConversionB } = await chrome.storage.local.get([
+      "currencyConversionA",
+      "currencyConversionB",
+    ]);
+
+    const options =
+      `<option value="">— None —</option>` +
+      currencies.map((c) => `<option value="${c}">${c.toUpperCase()}</option>`).join("");
+    currencyASelect.innerHTML = options;
+    currencyBSelect.innerHTML = options;
+    currencyASelect.disabled = false;
+    currencyBSelect.disabled = false;
+
+    if (currencies.includes(currencyConversionA)) currencyASelect.value = currencyConversionA;
+    if (currencies.includes(currencyConversionB)) currencyBSelect.value = currencyConversionB;
+  } catch (err) {
+    currencyASelect.innerHTML = `<option value="">${escapeHtml(err.message || "Failed to load accounts.")}</option>`;
+    currencyBSelect.innerHTML = currencyASelect.innerHTML;
+    currencyASelect.disabled = true;
+    currencyBSelect.disabled = true;
+  }
+}
+
+async function saveCurrencyConversionSelection() {
+  const a = currencyASelect.value;
+  const b = currencyBSelect.value;
+
+  if (a && b && a === b) {
+    currencyConversionStatus.textContent = "Choose two different currencies.";
+    return;
+  }
+
+  await chrome.storage.local.set({ currencyConversionA: a, currencyConversionB: b });
+  currencyConversionStatus.textContent = "Saved.";
+  setTimeout(() => (currencyConversionStatus.textContent = ""), 2000);
+}
+
 chrome.storage.local.get("apiKey", ({ apiKey }) => {
   if (apiKey) input.value = apiKey;
   loadCashAccounts(apiKey);
   loadDashboardAccounts(apiKey);
   loadDashboardBudgetCategories(apiKey);
+  loadCurrencyConversionOptions(apiKey);
 });
 
 document.getElementById("settings-form").addEventListener("submit", (e) => {
@@ -213,6 +267,7 @@ document.getElementById("settings-form").addEventListener("submit", (e) => {
     loadCashAccounts(apiKey);
     loadDashboardAccounts(apiKey);
     loadDashboardBudgetCategories(apiKey);
+    loadCurrencyConversionOptions(apiKey);
   });
 });
 
@@ -222,3 +277,6 @@ cashAccountSelect.addEventListener("change", () => {
     setTimeout(() => (cashAccountStatus.textContent = ""), 2000);
   });
 });
+
+currencyASelect.addEventListener("change", saveCurrencyConversionSelection);
+currencyBSelect.addEventListener("change", saveCurrencyConversionSelection);

@@ -1,5 +1,6 @@
 import { computeBudgetTotals, partitionBudgetItems, filterBudgetByHiddenCategories } from "./budget-utils.js";
 import { splitAccountsIntoPanels, groupAccountsByType } from "./account-utils.js";
+import { buildExchangeRates, convertAccountsToCurrency, convertBudgetToCurrency } from "./currency-utils.js";
 
 const API_BASE = "https://api.pocketsmith.com/v2";
 
@@ -21,6 +22,7 @@ const els = {
   openOptions: document.getElementById("open-options"),
   settingsLink: document.getElementById("settings-link"),
   addCashBtn: document.getElementById("add-cash-btn"),
+  currencyToggleBtn: document.getElementById("currency-toggle-btn"),
   addCashOverlay: document.getElementById("add-cash-overlay"),
   addCashForm: document.getElementById("add-cash-form"),
   cashPayee: document.getElementById("cash-payee"),
@@ -43,6 +45,13 @@ const state = {
   cashAccountId: null,
   categories: null,
   hiddenBudgetCategoryIds: new Set(),
+  hiddenAccountIds: new Set(),
+  rawAccounts: [],
+  rawBudget: null,
+  exchangeRates: new Map(),
+  currencyA: null,
+  currencyB: null,
+  displayCurrency: null,
 };
 
 const CATEGORY_COLORS = [
@@ -131,6 +140,58 @@ function formatMoney(amount, currencyCode) {
 // Positive means under budget for expenses / above target for income.
 function formatDiff(diff, currencyCode) {
   return `${diff >= 0 ? "+" : "-"}${formatMoney(Math.abs(diff), currencyCode)}`;
+}
+
+// Applies the current display-currency toggle (if any) and re-renders the
+// accounts panels from the last-fetched raw account data. Safe to call
+// repeatedly with no API calls — used both after a fresh load and when the
+// user cycles the currency toggle.
+function renderAccountsDisplay() {
+  const accounts = convertAccountsToCurrency(state.rawAccounts, state.displayCurrency, state.exchangeRates);
+  renderAccounts(accounts, state.displayCurrency || state.baseCurrency, state.hiddenAccountIds);
+}
+
+// Same idea as renderAccountsDisplay(), but for the budget panel.
+function renderBudgetDisplay() {
+  if (!state.rawBudget) return;
+  const budget = convertBudgetToCurrency(state.rawBudget, state.displayCurrency, state.exchangeRates);
+  renderBudgetForecast(filterBudgetByHiddenCategories(budget, state.hiddenBudgetCategoryIds));
+}
+
+// Shows/hides the header currency toggle and updates its label based on the
+// configured currency pair (from Settings) and the currently active choice.
+function updateCurrencyToggle() {
+  const hasPair = Boolean(state.currencyA && state.currencyB && state.currencyA !== state.currencyB);
+  els.currencyToggleBtn.classList.toggle("hidden", !hasPair);
+  if (!hasPair) {
+    state.displayCurrency = null;
+    return;
+  }
+
+  if (state.displayCurrency && state.displayCurrency !== state.currencyA && state.displayCurrency !== state.currencyB) {
+    state.displayCurrency = null;
+  }
+
+  els.currencyToggleBtn.textContent = state.displayCurrency
+    ? `⇄ ${state.displayCurrency.toUpperCase()}`
+    : `⇄ ${state.currencyA.toUpperCase()}/${state.currencyB.toUpperCase()}`;
+  els.currencyToggleBtn.title = state.displayCurrency
+    ? `Showing amounts converted to ${state.displayCurrency.toUpperCase()}. Click to cycle.`
+    : `Click to show all amounts converted to ${state.currencyA.toUpperCase()} or ${state.currencyB.toUpperCase()}.`;
+}
+
+// Cycles: native (mixed currencies) -> Currency A -> Currency B -> native.
+async function cycleDisplayCurrency() {
+  if (!(state.currencyA && state.currencyB)) return;
+
+  const order = [null, state.currencyA, state.currencyB];
+  const idx = order.indexOf(state.displayCurrency);
+  state.displayCurrency = order[(idx + 1) % order.length];
+
+  await chrome.storage.local.set({ activeDisplayCurrency: state.displayCurrency || "" });
+  updateCurrencyToggle();
+  renderAccountsDisplay();
+  renderBudgetDisplay();
 }
 
 function renderAccounts(accounts, baseCurrency, hiddenAccountIds) {
@@ -525,8 +586,8 @@ async function loadBudget() {
   const isCurrent = isSameMonth(state.selectedMonth, new Date());
   els.budgetModeNote.textContent = isCurrent ? "" : "Actual vs budget";
 
-  const budget = isCurrent ? await getBudgetStructure() : await fetchPastBudget(state.selectedMonth);
-  renderBudgetForecast(filterBudgetByHiddenCategories(budget, state.hiddenBudgetCategoryIds));
+  state.rawBudget = isCurrent ? await getBudgetStructure() : await fetchPastBudget(state.selectedMonth);
+  renderBudgetDisplay();
 }
 
 async function load() {
@@ -537,16 +598,25 @@ async function load() {
     cashTransactionAccountId,
     hiddenDashboardAccountIds,
     hiddenBudgetCategoryIds,
+    currencyConversionA,
+    currencyConversionB,
+    activeDisplayCurrency,
   } = await chrome.storage.local.get([
     "apiKey",
     "cashTransactionAccountId",
     "hiddenDashboardAccountIds",
     "hiddenBudgetCategoryIds",
+    "currencyConversionA",
+    "currencyConversionB",
+    "activeDisplayCurrency",
   ]);
   state.apiKey = apiKey || null;
   state.cashAccountId = cashTransactionAccountId || null;
   state.hiddenBudgetCategoryIds = new Set(hiddenBudgetCategoryIds || []);
-  const hiddenAccountIds = new Set(hiddenDashboardAccountIds || []);
+  state.hiddenAccountIds = new Set(hiddenDashboardAccountIds || []);
+  state.currencyA = currencyConversionA || null;
+  state.currencyB = currencyConversionB || null;
+  state.displayCurrency = activeDisplayCurrency || null;
   updateAddCashButtonState();
 
   if (!apiKey) {
@@ -568,7 +638,13 @@ async function load() {
     ]);
 
     state.scenarioIds = scenarioIdsFromAccounts(accounts);
-    renderAccounts(accounts, state.baseCurrency, hiddenAccountIds);
+    state.rawAccounts = accounts;
+    state.exchangeRates = buildExchangeRates(accounts, state.baseCurrency);
+    updateCurrencyToggle();
+    renderAccountsDisplay();
+    // Budget may have rendered (in loadBudget, above) before exchangeRates was
+    // ready — re-render now that it's guaranteed to reflect the final rates.
+    renderBudgetDisplay();
 
     els.updatedAt.textContent = `Updated ${new Date().toLocaleTimeString(undefined, {
       hour: "2-digit",
@@ -601,6 +677,7 @@ els.settingsLink.addEventListener("click", (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
 });
+els.currencyToggleBtn.addEventListener("click", cycleDisplayCurrency);
 els.addCashBtn.addEventListener("click", openAddCashModal);
 els.cashCancelBtn.addEventListener("click", closeAddCashModal);
 els.addCashForm.addEventListener("submit", handleAddCashSubmit);
