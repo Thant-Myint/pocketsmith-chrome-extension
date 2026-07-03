@@ -19,6 +19,12 @@ Chrome extension popup for quick lookups of your PocketSmith account balances an
 3. Click the extension icon, then **Open Settings** to paste in your API key.
 4. Click the icon again to see your balances and budget.
 
+## PWA (beta)
+
+A read-only version of the dashboard (Accounts, Cards & Loans, Budget with month navigation) also runs as an installable web app, so the same snapshot is reachable from any browser, phone, or desktop — not just Chrome. It lives in `pwa/` and reuses `account-utils.js` and `budget-utils.js` unchanged from the extension.
+
+To try it locally: serve the repo root with any static file server (e.g. `python3 -m http.server`) and open `/pwa/index.html`. It talks directly to `api.pocketsmith.com` from the browser (PocketSmith's API allows cross-origin requests), so no backend is needed. The currency toggle and "+ Cash" actions from the extension aren't in the PWA yet.
+
 ## Version History
 
 - **2.5.0** — Add a "Dashboard Budget Categories" setting to choose which budgeted categories appear on the popup's budget panel, grouped as Incomes and Expenses like the dashboard. All categories are shown by default, and the toolbar badge's pace status now reflects the same picks.
