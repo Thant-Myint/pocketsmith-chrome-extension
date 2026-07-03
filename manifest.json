@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PocketSmith Budget",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Quick lookup of your PocketSmith account balances and monthly budget status.",
   "homepage_url": "https://github.com/thantzinmyint/pocketsmith-chrome-extension",
   "action": {

@@ -21,12 +21,13 @@ Chrome extension popup for quick lookups of your PocketSmith account balances an
 
 ## PWA (beta)
 
-A read-only version of the dashboard (Accounts, Cards & Loans, Budget with month navigation) also runs as an installable web app, so the same snapshot is reachable from any browser, phone, or desktop — not just Chrome. It lives in `pwa/` and reuses `account-utils.js` and `budget-utils.js` unchanged from the extension.
+The dashboard also runs as an installable web app, so the same snapshot is reachable from any browser, phone, or desktop — not just Chrome. It lives in `pwa/` and reuses `account-utils.js`, `budget-utils.js`, and `currency-utils.js` unchanged from the extension. Feature set matches the extension: Accounts, Cards & Loans, Budget with month navigation, the currency-conversion toggle, the "+ Cash" transaction form, and a Settings page (`pwa/settings.html`) for the API key, cash account, currency pair, and per-account/per-category dashboard visibility.
 
-To try it locally: serve the repo root with any static file server (e.g. `python3 -m http.server`) and open `/pwa/index.html`. It talks directly to `api.pocketsmith.com` from the browser (PocketSmith's API allows cross-origin requests), so no backend is needed. The currency toggle and "+ Cash" actions from the extension aren't in the PWA yet.
+To try it locally: serve the repo root with any static file server (e.g. `python3 -m http.server`) and open `/pwa/index.html`. It talks directly to `api.pocketsmith.com` from the browser (PocketSmith's API allows cross-origin requests), so no backend is needed. Settings are stored in `localStorage` rather than `chrome.storage.local`.
 
 ## Version History
 
+- **2.7.0** — Bring the PWA to feature parity with the extension: a Settings page (API key, cash account, currency pair, dashboard account/category visibility), the currency-conversion toggle, and the "+ Cash" transaction form. No changes to the extension itself.
 - **2.6.0** — Add a read-only PWA dashboard (`pwa/`) covering Accounts, Cards & Loans, and Budget with month navigation, installable from any browser on desktop or mobile. No changes to the extension itself.
 - **2.5.0** — Add a "Dashboard Budget Categories" setting to choose which budgeted categories appear on the popup's budget panel, grouped as Incomes and Expenses like the dashboard. All categories are shown by default, and the toolbar badge's pace status now reflects the same picks.
 - **2.4.0** — Add a "Dashboard Accounts" setting to choose which accounts appear on the popup, laid out in the same Accounts / Cards & Loans columns as the dashboard. All accounts are shown by default.

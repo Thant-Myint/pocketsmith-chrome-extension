@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6b2c81">
+  <title>PocketSmith Snapshot — Settings</title>
+  <link rel="icon" href="../icons/icon48.png">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <p><a href="index.html">&larr; Back to dashboard</a></p>
+
+  <h1>PocketSmith Snapshot</h1>
+  <p>
+    Paste your PocketSmith developer key below. You can create one at
+    <a href="https://my.pocketsmith.com/security" target="_blank" rel="noopener">
+      PocketSmith → Settings → Security
+    </a>. It's stored only in this browser and sent only to <code>api.pocketsmith.com</code>.
+  </p>
+  <form id="settings-form">
+    <label for="api-key">Developer API key</label>
+    <input type="password" id="api-key" autocomplete="off" placeholder="e.g. 1a2b3c...">
+    <button type="submit">Save</button>
+    <span id="status"></span>
+  </form>
+
+  <hr>
+  <h1>Manual Cash Transactions</h1>
+  <p>Choose which PocketSmith account new cash transactions (added via the "+ Cash" button) should be recorded against.</p>
+  <form id="cash-account-form">
+    <label for="cash-account-select">Cash account</label>
+    <select id="cash-account-select" disabled>
+      <option value="">Add your API key above first…</option>
+    </select>
+    <span id="cash-account-status"></span>
+  </form>
+
+  <hr>
+  <h1>Currency Conversion</h1>
+  <p>
+    Pick two currencies from your accounts to enable a display-currency toggle on the dashboard.
+    When turned on, all figures in Accounts, Cards &amp; Loans, and Budget convert into whichever
+    currency is selected, using PocketSmith's own live exchange rate.
+  </p>
+  <form id="currency-conversion-form">
+    <label for="currency-a-select">Currency A</label>
+    <select id="currency-a-select" disabled>
+      <option value="">Add your API key above first…</option>
+    </select>
+
+    <label for="currency-b-select">Currency B</label>
+    <select id="currency-b-select" disabled>
+      <option value="">Add your API key above first…</option>
+    </select>
+    <span id="currency-conversion-status"></span>
+  </form>
+
+  <hr>
+  <h1>Dashboard Accounts</h1>
+  <p>Choose which accounts to show on the dashboard's Accounts and Cards &amp; Loans panels. All accounts are shown by default.</p>
+  <div id="dashboard-accounts-list" class="account-columns">
+    <p class="muted">Add your API key above first…</p>
+  </div>
+  <span id="dashboard-accounts-status"></span>
+
+  <hr>
+  <h1>Dashboard Budget Categories</h1>
+  <p>Choose which budgeted categories to show on the dashboard's budget panel, grouped as Incomes and Expenses just like the dashboard. All categories are shown by default.</p>
+  <div id="dashboard-budget-list" class="option-list">
+    <p class="muted">Add your API key above first…</p>
+  </div>
+  <span id="dashboard-budget-status"></span>
+</body>
+<script type="module" src="settings.js"></script>
+</html>
